@@ -51,6 +51,21 @@ export function useTodoItems(connection: Connection | null, entityId: string) {
     }
   }, [connection, entityId]);
 
+  // Helper to call Home Assistant services
+  const callService = useCallback(
+    async (domain: string, service: string, serviceData: Record<string, unknown>) => {
+      if (!connection) throw new Error("No connection");
+
+      await connection.sendMessagePromise({
+        type: "call_service",
+        domain,
+        service,
+        service_data: serviceData,
+      });
+    },
+    [connection]
+  );
+
   // Add item
   const addItem = useCallback(
     async (summary: string, due?: string) => {
@@ -66,13 +81,10 @@ export function useTodoItems(connection: Connection | null, entityId: string) {
       setItems((prev) => [tempItem, ...prev]);
 
       try {
-        await connection.sendMessagePromise({
-          type: "todo/item/create",
+        await callService("todo", "add_item", {
           entity_id: entityId,
-          item: {
-            summary,
-            ...(due && { due }),
-          },
+          item: summary,
+          ...(due && { due_date: due }),
         });
 
         // Refetch to get real UID
@@ -84,7 +96,7 @@ export function useTodoItems(connection: Connection | null, entityId: string) {
         throw err;
       }
     },
-    [connection, entityId, fetchItems]
+    [connection, entityId, fetchItems, callService]
   );
 
   // Update item
@@ -103,13 +115,23 @@ export function useTodoItems(connection: Connection | null, entityId: string) {
       );
 
       try {
-        // Home Assistant requires rename/status fields at top level, not nested in item
-        await connection.sendMessagePromise({
-          type: "todo/item/update",
+        // Build service data for todo.update_item
+        const serviceData: Record<string, unknown> = {
           entity_id: entityId,
-          uid,
-          ...updates,
-        });
+          item: uid,
+        };
+
+        if (updates.summary !== undefined) {
+          serviceData.rename = updates.summary;
+        }
+        if (updates.status !== undefined) {
+          serviceData.status = updates.status;
+        }
+        if (updates.due !== undefined) {
+          serviceData.due_date = updates.due;
+        }
+
+        await callService("todo", "update_item", serviceData);
       } catch (err) {
         // Rollback
         setItems(originalItems);
@@ -118,7 +140,7 @@ export function useTodoItems(connection: Connection | null, entityId: string) {
         throw err;
       }
     },
-    [connection, entityId, items]
+    [connection, entityId, items, callService]
   );
 
   // Remove item
@@ -133,10 +155,9 @@ export function useTodoItems(connection: Connection | null, entityId: string) {
       setItems((prev) => prev.filter((item) => item.uid !== uid));
 
       try {
-        await connection.sendMessagePromise({
-          type: "todo/item/delete",
+        await callService("todo", "remove_item", {
           entity_id: entityId,
-          uid,
+          item: uid,
         });
       } catch (err) {
         // Rollback
@@ -146,7 +167,7 @@ export function useTodoItems(connection: Connection | null, entityId: string) {
         throw err;
       }
     },
-    [connection, entityId, items]
+    [connection, entityId, items, callService]
   );
 
   // Toggle completion

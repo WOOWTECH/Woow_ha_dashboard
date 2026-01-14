@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useState, memo } from "react";
+import React, { useState, useMemo, memo } from "react";
 import { useHomeAssistant } from "@/hooks/useHomeAssistant";
 import { useAreasWithCounts, useEntitiesByArea } from "@/hooks/useRegistry";
 import { useSidebar } from "@/context/SidebarContext";
+import { useFilterState } from "@/hooks/useFilterState";
 import { EntityCard } from "@/components/entities";
 import { EntityDetailModal } from "@/components/entities";
+import { SearchInput, MultiSelector, type SelectorOption } from "@/components/filtering";
 import type { HassEntity } from "@/types/ha";
-import { Home, ChevronRight } from "lucide-react";
+import { Home, ChevronRight, Filter, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function AreasView() {
@@ -107,37 +109,134 @@ function AreaDetailView({
   const { areas } = useHomeAssistant();
   const areaEntities = useEntitiesByArea(areaId);
 
+  // Filter state
+  const { filters, setSearch, setDomains, clearAll } = useFilterState();
+
   const area = areas.find((a) => a.area_id === areaId);
 
+  // Get domain options from entities in this area
+  const domainOptions: SelectorOption[] = useMemo(() => {
+    const domainCounts = new Map<string, number>();
+    for (const entity of areaEntities) {
+      const domain = entity.entity_id.split(".")[0];
+      domainCounts.set(domain, (domainCounts.get(domain) || 0) + 1);
+    }
+    return Array.from(domainCounts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([domain, count]) => ({
+        value: domain,
+        label: `${formatDomainLabel(domain)} (${count})`,
+      }));
+  }, [areaEntities]);
+
+  // Filter entities by search and domain
+  const filteredEntities = useMemo(() => {
+    let result = areaEntities;
+
+    // Search filter
+    if (filters.search) {
+      const searchLower = filters.search.toLowerCase();
+      result = result.filter((entity) => {
+        const name = entity.attributes.friendly_name || entity.entity_id;
+        return (
+          name.toLowerCase().includes(searchLower) ||
+          entity.entity_id.toLowerCase().includes(searchLower)
+        );
+      });
+    }
+
+    // Domain filter
+    if (filters.domains.length > 0) {
+      result = result.filter((entity) => {
+        const domain = entity.entity_id.split(".")[0];
+        return filters.domains.includes(domain);
+      });
+    }
+
+    return result;
+  }, [areaEntities, filters.search, filters.domains]);
+
+  const isFiltered = filters.search.length > 0 || filters.domains.length > 0;
+
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-text-primary">
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="p-4 border-b border-border">
+        <h1 className="text-xl font-bold text-text-primary">
           {area?.name || "Unknown Area"}
         </h1>
-        <p className="text-text-secondary mt-1">
-          {areaEntities.length} entities
-        </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <AnimatePresence mode="popLayout">
-          {areaEntities.map((entity) => (
-            <EntityCard
-              key={entity.entity_id}
-              entity={entity}
-              onClick={() => onSelectEntity(entity)}
-            />
-          ))}
-        </AnimatePresence>
-      </div>
-
-      {areaEntities.length === 0 && (
-        <div className="text-center py-12 text-text-secondary">
-          <Home className="w-12 h-12 mx-auto mb-4 opacity-50" />
-          <p>No entities in this area</p>
+      {/* Filter Bar */}
+      <div className="flex flex-col gap-3 p-4 bg-bg-card border-b border-border">
+        {/* Row 1: Search and Result Count */}
+        <div className="flex items-center gap-3">
+          <SearchInput
+            value={filters.search}
+            onChange={setSearch}
+            placeholder="Search entities..."
+            autoFocus
+          />
+          <div className="flex items-center gap-2 text-sm whitespace-nowrap">
+            <span className="text-text-primary font-medium">{filteredEntities.length}</span>
+            <span className="text-text-secondary">of {areaEntities.length}</span>
+          </div>
         </div>
-      )}
+
+        {/* Row 2: Domain Filter */}
+        {domainOptions.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 text-text-secondary mr-1">
+              <Filter className="w-4 h-4" />
+            </div>
+
+            <MultiSelector
+              label="Domain"
+              options={domainOptions}
+              selected={filters.domains}
+              onChange={setDomains}
+              placeholder="Search domains..."
+            />
+
+            {isFiltered && (
+              <button
+                type="button"
+                onClick={clearAll}
+                className="flex items-center gap-1 px-3 py-2 text-sm rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-secondary transition-colors"
+              >
+                <X className="w-4 h-4" />
+                Clear all
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto p-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <AnimatePresence mode="popLayout">
+            {filteredEntities.map((entity) => (
+              <EntityCard
+                key={entity.entity_id}
+                entity={entity}
+                onClick={() => onSelectEntity(entity)}
+              />
+            ))}
+          </AnimatePresence>
+        </div>
+
+        {filteredEntities.length === 0 && (
+          <div className="text-center py-12 text-text-secondary">
+            <Home className="w-12 h-12 mx-auto mb-4 opacity-50" />
+            <p>
+              {areaEntities.length === 0
+                ? "No entities in this area"
+                : "No entities match your filters"}
+            </p>
+          </div>
+        )}
+      </div>
 
       <EntityDetailModal
         entity={selectedEntity}
@@ -146,4 +245,11 @@ function AreaDetailView({
       />
     </div>
   );
+}
+
+function formatDomainLabel(domain: string): string {
+  return domain
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }
