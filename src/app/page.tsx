@@ -2,17 +2,22 @@
 
 import React from "react";
 import { useHomeAssistant } from "@/hooks/useHomeAssistant";
-import { Header, StatusBar, Dashboard } from "@/components/layout";
+import { useStoreInitializer } from "@/hooks/useStoreInitializer";
+import { AppShell } from "@/components/layout";
+import { ModalManager } from "@/components/ModalManager";
 import { SetupForm } from "@/features/connection";
 import { LoadingScreen, ErrorBanner } from "@/components/ui";
 
 export default function Home() {
-  const { status, error, connect, clearError, retry } = useHomeAssistant();
+  const { connection, status, error, connect, clearError, retry } = useHomeAssistant();
+
+  // Initialize Zustand stores when connected
+  useStoreInitializer(connection, status);
 
   // Show setup form when disconnected
   if (status === "disconnected") {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-bg-primary">
         <SetupForm
           onSubmit={connect}
           error={error?.message}
@@ -24,7 +29,7 @@ export default function Home() {
   // Show loading while connecting
   if (status === "connecting") {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-bg-primary">
         <LoadingScreen message="Connecting to Home Assistant..." />
       </div>
     );
@@ -33,7 +38,7 @@ export default function Home() {
   // Show error state with retry option
   if (status === "error" && error) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-4 gap-4">
+      <div className="min-h-screen flex flex-col items-center justify-center p-4 gap-4 bg-bg-primary">
         <ErrorBanner
           message={error.message}
           details={error.details}
@@ -48,25 +53,11 @@ export default function Home() {
     );
   }
 
-  // Connected - show dashboard
+  // Connected - show dashboard with AppShell
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <StatusBar />
-      {error && (
-        <div className="container mx-auto px-4 pt-4">
-          <ErrorBanner
-            message={error.message}
-            details={error.details}
-            recoverable={error.recoverable}
-            onRetry={retry}
-            onDismiss={clearError}
-          />
-        </div>
-      )}
-      <main className="flex-1">
-        <Dashboard />
-      </main>
-    </div>
+    <>
+      <AppShell />
+      <ModalManager />
+    </>
   );
 }

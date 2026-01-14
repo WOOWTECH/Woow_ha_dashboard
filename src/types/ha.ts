@@ -3,9 +3,10 @@ import type {
   HassEntity,
   Connection,
   Auth,
+  HassConfig,
 } from "home-assistant-js-websocket";
 
-export type { HassEntities, HassEntity, Connection, Auth };
+export type { HassEntities, HassEntity, Connection, Auth, HassConfig };
 
 export type ConnectionStatus = "disconnected" | "connecting" | "connected" | "error";
 
@@ -23,11 +24,85 @@ export interface HACredentials {
   token: string;
 }
 
+// Registry Types
+export interface DeviceRegistryEntry {
+  id: string;
+  name: string;
+  name_by_user: string | null;
+  area_id: string | null;
+  manufacturer: string | null;
+  model: string | null;
+  sw_version: string | null;
+  hw_version: string | null;
+  via_device_id: string | null;
+  disabled_by: string | null;
+  entry_type: string | null;
+  identifiers: [string, string][];
+  connections: [string, string][];
+  configuration_url: string | null;
+}
+
+export interface AreaRegistryEntry {
+  area_id: string;
+  name: string;
+  picture: string | null;
+  icon: string | null;
+  floor_id: string | null;
+  aliases: string[];
+}
+
+export interface EntityRegistryEntry {
+  entity_id: string;
+  device_id: string | null;
+  area_id: string | null;
+  name: string | null;
+  icon: string | null;
+  platform: string;
+  disabled_by: string | null;
+  hidden_by: string | null;
+  entity_category: string | null;
+  has_entity_name: boolean;
+  original_name: string | null;
+  unique_id: string;
+}
+
+// Relationship Maps for O(1) lookups
+export interface RegistryMaps {
+  entityToDevice: Map<string, string>;
+  deviceToArea: Map<string, string>;
+  entityToArea: Map<string, string>;
+  entitiesByArea: Map<string, string[]>;
+  entitiesByDevice: Map<string, string[]>;
+  devicesByArea: Map<string, string[]>;
+}
+
+// Extended HAContext State
 export interface HAContextState {
+  // Connection
   connection: Connection | null;
-  entities: HassEntities;
   status: ConnectionStatus;
   error: HAError | null;
+
+  // Entity State
+  entities: HassEntities;
+
+  // Registry Data
+  devices: DeviceRegistryEntry[];
+  areas: AreaRegistryEntry[];
+  entityRegistry: EntityRegistryEntry[];
+
+  // Filtered Entity Collections
+  scenes: HassEntity[];
+  scripts: HassEntity[];
+  automations: HassEntity[];
+
+  // Relationship Maps
+  registry: RegistryMaps;
+
+  // HA Config
+  config: HassConfig | null;
+
+  // Actions
   connect: (url: string, token: string) => Promise<void>;
   disconnect: () => void;
   callService: (
@@ -38,6 +113,7 @@ export interface HAContextState {
   ) => Promise<void>;
   clearError: () => void;
   retry: () => Promise<void>;
+  refreshRegistry: () => Promise<void>;
 }
 
 // Entity domain types

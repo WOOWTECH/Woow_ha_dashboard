@@ -1,0 +1,211 @@
+"use client";
+
+import React, { useState, useMemo } from "react";
+import { useHomeAssistant } from "@/hooks/useHomeAssistant";
+import { useSidebar } from "@/context/SidebarContext";
+import { EntityCard } from "@/components/entities";
+import { EntityDetailModal } from "@/components/entities";
+import type { HassEntity } from "@/types/ha";
+import { Play, Zap, Bot, Clock } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+
+type ActivatableType = "scenes" | "scripts" | "automations";
+
+const TYPE_CONFIG: Record<ActivatableType, {
+  label: string;
+  icon: React.ReactNode;
+  domain: string;
+}> = {
+  scenes: {
+    label: "Scenes",
+    icon: <Play className="w-5 h-5" />,
+    domain: "scene",
+  },
+  scripts: {
+    label: "Scripts",
+    icon: <Zap className="w-5 h-5" />,
+    domain: "script",
+  },
+  automations: {
+    label: "Automations",
+    icon: <Bot className="w-5 h-5" />,
+    domain: "automation",
+  },
+};
+
+interface ActivatablesViewProps {
+  type: ActivatableType;
+}
+
+export function ActivatablesView({ type }: ActivatablesViewProps) {
+  const { scenes, scripts, automations, callService } = useHomeAssistant();
+  const { activeItemId } = useSidebar();
+  const [selectedEntity, setSelectedEntity] = useState<HassEntity | null>(null);
+
+  const config = TYPE_CONFIG[type];
+
+  const items = useMemo(() => {
+    switch (type) {
+      case "scenes":
+        return scenes;
+      case "scripts":
+        return scripts;
+      case "automations":
+        return automations;
+      default:
+        return [];
+    }
+  }, [type, scenes, scripts, automations]);
+
+  // If an item is selected, find it and show detail
+  const selectedItem = activeItemId
+    ? items.find((item) => item.entity_id === activeItemId)
+    : null;
+
+  const handleActivate = async (entity: HassEntity) => {
+    const domain = entity.entity_id.split(".")[0];
+    if (domain === "scene") {
+      await callService("scene", "turn_on", {}, { entity_id: entity.entity_id });
+    } else if (domain === "script") {
+      await callService("script", "turn_on", {}, { entity_id: entity.entity_id });
+    } else if (domain === "automation") {
+      await callService("automation", "trigger", {}, { entity_id: entity.entity_id });
+    }
+  };
+
+  const handleToggle = async (entity: HassEntity) => {
+    const domain = entity.entity_id.split(".")[0];
+    if (domain === "automation") {
+      await callService("automation", "toggle", {}, { entity_id: entity.entity_id });
+    } else {
+      await handleActivate(entity);
+    }
+  };
+
+  return (
+    <div className="p-6">
+      <div className="mb-6">
+        <div className="flex items-center gap-2">
+          <span className="text-accent">{config.icon}</span>
+          <h1 className="text-2xl font-bold text-text-primary">{config.label}</h1>
+        </div>
+        <p className="text-text-secondary mt-1">
+          {items.length} {config.label.toLowerCase()}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <AnimatePresence mode="popLayout">
+          {items.map((entity) => (
+            <ActivatableCard
+              key={entity.entity_id}
+              entity={entity}
+              type={type}
+              onActivate={() => handleActivate(entity)}
+              onToggle={() => handleToggle(entity)}
+              onClick={() => setSelectedEntity(entity)}
+            />
+          ))}
+        </AnimatePresence>
+      </div>
+
+      {items.length === 0 && (
+        <div className="text-center py-12 text-text-secondary">
+          {config.icon}
+          <p className="mt-4">No {config.label.toLowerCase()} found</p>
+        </div>
+      )}
+
+      <EntityDetailModal
+        entity={selectedEntity}
+        isOpen={!!selectedEntity}
+        onClose={() => setSelectedEntity(null)}
+      />
+    </div>
+  );
+}
+
+interface ActivatableCardProps {
+  entity: HassEntity;
+  type: ActivatableType;
+  onActivate: () => void;
+  onToggle: () => void;
+  onClick: () => void;
+}
+
+function ActivatableCard({
+  entity,
+  type,
+  onActivate,
+  onToggle,
+  onClick,
+}: ActivatableCardProps) {
+  const name = entity.attributes.friendly_name || entity.entity_id.split(".")[1];
+  const lastTriggered = entity.attributes.last_triggered as string | undefined;
+  const isOn = entity.state === "on";
+
+  const formattedLastTriggered = lastTriggered
+    ? new Date(lastTriggered).toLocaleString()
+    : null;
+
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      className="p-4 rounded-xl bg-bg-card border border-border hover:border-accent/50
+                 transition-colors"
+    >
+      <div className="flex items-start justify-between mb-3">
+        <button
+          onClick={onClick}
+          className="flex-1 text-left"
+        >
+          <h3 className="font-medium text-text-primary">{name}</h3>
+          {type === "automations" && (
+            <span
+              className={`text-xs px-2 py-0.5 rounded-full ${
+                isOn
+                  ? "bg-state-on/20 text-state-on"
+                  : "bg-state-off/20 text-state-off"
+              }`}
+            >
+              {isOn ? "Enabled" : "Disabled"}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {formattedLastTriggered && (
+        <div className="flex items-center gap-1 text-xs text-text-secondary mb-3">
+          <Clock className="w-3 h-3" />
+          <span>Last: {formattedLastTriggered}</span>
+        </div>
+      )}
+
+      <div className="flex gap-2">
+        <button
+          onClick={onActivate}
+          className="flex-1 px-3 py-2 rounded-lg bg-accent text-white text-sm font-medium
+                     hover:bg-accent/90 transition-colors flex items-center justify-center gap-1"
+        >
+          <Play className="w-4 h-4" />
+          {type === "scenes" ? "Activate" : type === "scripts" ? "Run" : "Trigger"}
+        </button>
+        {type === "automations" && (
+          <button
+            onClick={onToggle}
+            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              isOn
+                ? "bg-bg-secondary text-text-primary hover:bg-bg-secondary/80"
+                : "bg-state-on/20 text-state-on hover:bg-state-on/30"
+            }`}
+          >
+            {isOn ? "Disable" : "Enable"}
+          </button>
+        )}
+      </div>
+    </motion.div>
+  );
+}
