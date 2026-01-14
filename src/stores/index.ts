@@ -1,6 +1,5 @@
 // Stores
 export { useRegistryStore } from "./registryStore";
-export { useHistoryStore } from "./historyStore";
 export { useUIStore } from "./uiStore";
 export { useEntityStore } from "./entityStore";
 
@@ -24,13 +23,6 @@ export {
   useEntityCount,
 } from "./entityStore";
 
-// History Store Selectors
-export {
-  useEntityHistory,
-  useHistoryLoading,
-  useHistoryError,
-} from "./historyStore";
-
 // UI Store Selectors
 export {
   useActiveModal,
@@ -47,13 +39,10 @@ export type {
   AreaRegistryEntry,
   LabelRegistryEntry,
   FloorRegistryEntry,
-  HistoryState,
-  HistoryCache,
   RegistryEvent,
   EntityUpdatePayload,
   DeviceUpdatePayload,
   RegistryStore,
-  HistoryStore,
   UIStore,
   ModalType,
 } from "./types";

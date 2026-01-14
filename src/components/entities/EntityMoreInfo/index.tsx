@@ -9,7 +9,6 @@ import { useHomeAssistant } from "@/hooks/useHomeAssistant";
 import { EntityHeader } from "./EntityHeader";
 import { AttributesPanel } from "./AttributesPanel";
 import { EntitySettings } from "./EntitySettings";
-import { HistoryChart } from "@/components/history";
 import { DomainControls } from "./DomainControls";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
@@ -77,19 +76,6 @@ export function EntityMoreInfo({ isOpen, onClose }: EntityMoreInfoProps) {
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {/* Domain Controls */}
               <DomainControls entity={entity} />
-
-              {/* History Chart */}
-              <div className="space-y-2">
-                <h3 className="text-sm font-medium text-text-primary">History</h3>
-                <HistoryChart
-                  entityId={entity.entity_id}
-                  connection={connection}
-                  height={150}
-                  showAxis={true}
-                  showStats={true}
-                  unit={entity.attributes.unit_of_measurement as string | undefined}
-                />
-              </div>
 
               {/* Attributes */}
               <AttributesPanel entity={entity} />

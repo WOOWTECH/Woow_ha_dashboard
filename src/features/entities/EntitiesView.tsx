@@ -1,23 +1,16 @@
 "use client";
 
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo } from "react";
 import { useHomeAssistant } from "@/hooks/useHomeAssistant";
 import { useDomainCounts } from "@/hooks/useRegistry";
 import { useSidebar } from "@/context/SidebarContext";
 import { useFilterState } from "@/hooks/useFilterState";
-import {
-  useFilteredEntities,
-  getDomainOptions,
-  getStateOptions,
-} from "@/hooks/useFilteredEntities";
+import { useFilteredEntities } from "@/hooks/useFilteredEntities";
 import { EntityCard } from "@/components/entities";
-import { FilterBar, type SelectorOption } from "@/components/filtering";
+import { SimpleFilterBar, type SelectorOption } from "@/components/filtering";
 import { DataGrid } from "@/components/grid";
-import { useUIStore } from "@/stores";
-import type { HassEntity } from "@/types/ha";
 import { Layers, ChevronRight, List, Grid3X3 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils/cn";
 
 // Domain display names
 const DOMAIN_LABELS: Record<string, string> = {
@@ -165,16 +158,12 @@ interface AllEntitiesViewProps {
 
 function AllEntitiesView({ onSwitchToDomains }: AllEntitiesViewProps) {
   const { entities, areas, registry } = useHomeAssistant();
-  const openEntityModal = useUIStore((s) => s.openEntityModal);
 
   // Filter state
   const {
     filters,
     setSearch,
     setAreas,
-    setDomains,
-    setLabels,
-    setStates,
     clearAll,
   } = useFilterState();
 
@@ -203,18 +192,6 @@ function AllEntitiesView({ onSwitchToDomains }: AllEntitiesViewProps) {
     return opts;
   }, [areas]);
 
-  const domainOptions = useMemo(
-    () => getDomainOptions(entityList),
-    [entityList]
-  );
-  const stateOptions = useMemo(() => getStateOptions(entityList), [entityList]);
-
-  // Label options (from entity registry if available)
-  const labelOptions: SelectorOption[] = useMemo(() => {
-    // TODO: Get labels from entity registry when available
-    return [];
-  }, []);
-
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
@@ -240,20 +217,16 @@ function AllEntitiesView({ onSwitchToDomains }: AllEntitiesViewProps) {
       </div>
 
       {/* FilterBar */}
-      <FilterBar
-        filters={filters}
+      <SimpleFilterBar
+        search={filters.search}
         onSearchChange={setSearch}
+        areas={filters.areas}
         onAreasChange={setAreas}
-        onDomainsChange={setDomains}
-        onLabelsChange={setLabels}
-        onStatesChange={setStates}
         onClearAll={clearAll}
         areaOptions={areaOptions}
-        domainOptions={domainOptions}
-        labelOptions={labelOptions}
-        stateOptions={stateOptions}
         filteredCount={filteredCount}
         totalCount={totalCount}
+        searchPlaceholder="Search by name or entity ID..."
       />
 
       {/* Virtualized Grid */}
@@ -274,16 +247,12 @@ interface DomainDetailViewProps {
 
 function DomainDetailView({ domain }: DomainDetailViewProps) {
   const { entities, areas, registry } = useHomeAssistant();
-  const openEntityModal = useUIStore((s) => s.openEntityModal);
 
   // Filter state
   const {
     filters,
     setSearch,
     setAreas,
-    setDomains,
-    setLabels,
-    setStates,
     clearAll,
   } = useFilterState();
 
@@ -316,24 +285,6 @@ function DomainDetailView({ domain }: DomainDetailViewProps) {
     return opts;
   }, [areas]);
 
-  // Domain options - only this domain
-  const domainOptions: SelectorOption[] = [];
-
-  const stateOptions = useMemo(
-    () => getStateOptions(domainEntities),
-    [domainEntities]
-  );
-
-  // Label options
-  const labelOptions: SelectorOption[] = [];
-
-  const handleEntityClick = useCallback(
-    (entity: HassEntity) => {
-      openEntityModal(entity.entity_id);
-    },
-    [openEntityModal]
-  );
-
   const label = DOMAIN_LABELS[domain] || domain.replace(/_/g, " ");
 
   return (
@@ -345,21 +296,17 @@ function DomainDetailView({ domain }: DomainDetailViewProps) {
         </h1>
       </div>
 
-      {/* FilterBar - hide domain selector since we're already filtered by domain */}
-      <FilterBar
-        filters={filters}
+      {/* FilterBar */}
+      <SimpleFilterBar
+        search={filters.search}
         onSearchChange={setSearch}
+        areas={filters.areas}
         onAreasChange={setAreas}
-        onDomainsChange={setDomains}
-        onLabelsChange={setLabels}
-        onStatesChange={setStates}
         onClearAll={clearAll}
         areaOptions={areaOptions}
-        domainOptions={domainOptions}
-        labelOptions={labelOptions}
-        stateOptions={stateOptions}
         filteredCount={filteredCount}
         totalCount={totalCount}
+        searchPlaceholder="Search by name or entity ID..."
       />
 
       {/* Virtualized Grid */}

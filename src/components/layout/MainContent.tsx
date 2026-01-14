@@ -8,7 +8,6 @@ import { EntitiesView } from "@/features/entities/EntitiesView";
 import { ActivatablesView } from "@/features/activatables/ActivatablesView";
 import { CalendarView } from "@/features/calendar";
 import { TodoView } from "@/features/todo";
-import { HistoryView } from "@/features/history-page";
 import { ActivityView } from "@/features/activity";
 
 export function MainContent() {
@@ -31,8 +30,6 @@ export function MainContent() {
       return <CalendarView />;
     case "todo":
       return <TodoView />;
-    case "history":
-      return <HistoryView />;
     case "activity":
       return <ActivityView />;
     default:

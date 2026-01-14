@@ -22,7 +22,6 @@ import {
   Home,
   Calendar,
   CheckSquare,
-  Clock,
 } from "lucide-react";
 
 const DOMAIN_ICONS: Record<string, React.ReactNode> = {
@@ -46,7 +45,6 @@ const SECTION_CONFIG: Record<
   automations: { icon: <Zap className="w-4 h-4" />, label: "Automations" },
   calendar: { icon: <Calendar className="w-4 h-4" />, label: "Calendar" },
   todo: { icon: <CheckSquare className="w-4 h-4" />, label: "To-Do" },
-  history: { icon: <Clock className="w-4 h-4" />, label: "History" },
   activity: { icon: <Activity className="w-4 h-4" />, label: "Activity" },
 };
 
@@ -179,17 +177,6 @@ export function SidebarNav() {
         expanded={false}
         onToggleExpand={() => {}}
         onSelect={() => setActiveSection("todo")}
-      />
-
-      {/* History Section */}
-      <NavSection
-        section="history"
-        count={0}
-        collapsed={collapsed}
-        active={activeSection === "history"}
-        expanded={false}
-        onToggleExpand={() => {}}
-        onSelect={() => setActiveSection("history")}
       />
 
       {/* Activity Section */}

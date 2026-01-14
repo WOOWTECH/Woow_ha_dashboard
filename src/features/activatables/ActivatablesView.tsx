@@ -3,8 +3,9 @@
 import React, { useState, useMemo } from "react";
 import { useHomeAssistant } from "@/hooks/useHomeAssistant";
 import { useSidebar } from "@/context/SidebarContext";
-import { EntityCard } from "@/components/entities";
+import { useFilterState } from "@/hooks/useFilterState";
 import { EntityDetailModal } from "@/components/entities";
+import { SimpleFilterBar, type SelectorOption } from "@/components/filtering";
 import type { HassEntity } from "@/types/ha";
 import { Play, Zap, Bot, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -38,9 +39,12 @@ interface ActivatablesViewProps {
 }
 
 export function ActivatablesView({ type }: ActivatablesViewProps) {
-  const { scenes, scripts, automations, callService } = useHomeAssistant();
+  const { scenes, scripts, automations, callService, areas, registry } = useHomeAssistant();
   const { activeItemId } = useSidebar();
   const [selectedEntity, setSelectedEntity] = useState<HassEntity | null>(null);
+
+  // Filter state
+  const { filters, setSearch, setAreas, clearAll } = useFilterState();
 
   const config = TYPE_CONFIG[type];
 
@@ -56,6 +60,51 @@ export function ActivatablesView({ type }: ActivatablesViewProps) {
         return [];
     }
   }, [type, scenes, scripts, automations]);
+
+  // Build entity-to-area map
+  const entityToArea = useMemo(() => {
+    return registry?.entityToArea || new Map<string, string>();
+  }, [registry]);
+
+  // Filter items by search and area
+  const filteredItems = useMemo(() => {
+    let result = items;
+
+    // Search filter
+    if (filters.search) {
+      const searchLower = filters.search.toLowerCase();
+      result = result.filter((item) => {
+        const name = item.attributes.friendly_name || item.entity_id;
+        return (
+          name.toLowerCase().includes(searchLower) ||
+          item.entity_id.toLowerCase().includes(searchLower)
+        );
+      });
+    }
+
+    // Area filter
+    if (filters.areas.length > 0) {
+      result = result.filter((item) => {
+        const areaId = entityToArea.get(item.entity_id);
+        if (filters.areas.includes("none")) {
+          if (!areaId) return true;
+        }
+        return areaId && filters.areas.includes(areaId);
+      });
+    }
+
+    return result;
+  }, [items, filters.search, filters.areas, entityToArea]);
+
+  // Area options for filter
+  const areaOptions: SelectorOption[] = useMemo(() => {
+    const opts: SelectorOption[] = areas.map((area) => ({
+      value: area.area_id,
+      label: area.name,
+    }));
+    opts.unshift({ value: "none", label: "No Area" });
+    return opts;
+  }, [areas]);
 
   // If an item is selected, find it and show detail
   const selectedItem = activeItemId
@@ -83,38 +132,56 @@ export function ActivatablesView({ type }: ActivatablesViewProps) {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="p-4 border-b border-border">
         <div className="flex items-center gap-2">
           <span className="text-accent">{config.icon}</span>
-          <h1 className="text-2xl font-bold text-text-primary">{config.label}</h1>
+          <h1 className="text-xl font-bold text-text-primary">{config.label}</h1>
         </div>
-        <p className="text-text-secondary mt-1">
-          {items.length} {config.label.toLowerCase()}
-        </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <AnimatePresence mode="popLayout">
-          {items.map((entity) => (
-            <ActivatableCard
-              key={entity.entity_id}
-              entity={entity}
-              type={type}
-              onActivate={() => handleActivate(entity)}
-              onToggle={() => handleToggle(entity)}
-              onClick={() => setSelectedEntity(entity)}
-            />
-          ))}
-        </AnimatePresence>
-      </div>
+      {/* Filter Bar */}
+      <SimpleFilterBar
+        search={filters.search}
+        onSearchChange={setSearch}
+        areas={filters.areas}
+        onAreasChange={setAreas}
+        onClearAll={clearAll}
+        areaOptions={areaOptions}
+        filteredCount={filteredItems.length}
+        totalCount={items.length}
+        searchPlaceholder={`Search ${config.label.toLowerCase()}...`}
+      />
 
-      {items.length === 0 && (
-        <div className="text-center py-12 text-text-secondary">
-          {config.icon}
-          <p className="mt-4">No {config.label.toLowerCase()} found</p>
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto p-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <AnimatePresence mode="popLayout">
+            {filteredItems.map((entity) => (
+              <ActivatableCard
+                key={entity.entity_id}
+                entity={entity}
+                type={type}
+                onActivate={() => handleActivate(entity)}
+                onToggle={() => handleToggle(entity)}
+                onClick={() => setSelectedEntity(entity)}
+              />
+            ))}
+          </AnimatePresence>
         </div>
-      )}
+
+        {filteredItems.length === 0 && (
+          <div className="text-center py-12 text-text-secondary">
+            {config.icon}
+            <p className="mt-4">
+              {items.length === 0
+                ? `No ${config.label.toLowerCase()} found`
+                : `No ${config.label.toLowerCase()} match your filters`}
+            </p>
+          </div>
+        )}
+      </div>
 
       <EntityDetailModal
         entity={selectedEntity}

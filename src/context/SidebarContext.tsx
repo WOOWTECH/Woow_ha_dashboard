@@ -17,7 +17,6 @@ export type SidebarSection =
   | "automations"
   | "calendar"
   | "todo"
-  | "history"
   | "activity";
 
 interface SidebarState {

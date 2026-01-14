@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Connection } from "home-assistant-js-websocket";
-import { useRegistryStore, useHistoryStore, useUIStore } from "@/stores";
+import { useRegistryStore, useUIStore } from "@/stores";
 
 /**
  * Hook to initialize Zustand stores when HA connection is established
@@ -14,7 +14,6 @@ export function useStoreInitializer(connection: Connection | null, status: strin
   const fetchAll = useRegistryStore((s) => s.fetchAll);
   const subscribeToUpdates = useRegistryStore((s) => s.subscribeToUpdates);
   const resetRegistry = useRegistryStore((s) => s.reset);
-  const resetHistory = useHistoryStore((s) => s.reset);
   const resetUI = useUIStore((s) => s.reset);
 
   useEffect(() => {
@@ -38,7 +37,6 @@ export function useStoreInitializer(connection: Connection | null, status: strin
       }
       initialized.current = false;
       resetRegistry();
-      resetHistory();
       resetUI();
     }
 
@@ -48,5 +46,5 @@ export function useStoreInitializer(connection: Connection | null, status: strin
         unsubscribeRef.current = null;
       }
     };
-  }, [connection, status, fetchAll, subscribeToUpdates, resetRegistry, resetHistory, resetUI]);
+  }, [connection, status, fetchAll, subscribeToUpdates, resetRegistry, resetUI]);
 }

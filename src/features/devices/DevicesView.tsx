@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useState, memo } from "react";
+import React, { useState, useMemo, memo } from "react";
 import { useHomeAssistant } from "@/hooks/useHomeAssistant";
 import { useEntitiesByDevice } from "@/hooks/useRegistry";
 import { useSidebar } from "@/context/SidebarContext";
+import { useFilterState } from "@/hooks/useFilterState";
 import { EntityCard } from "@/components/entities";
 import { EntityDetailModal } from "@/components/entities";
+import { SimpleFilterBar, type SelectorOption } from "@/components/filtering";
 import type { HassEntity, DeviceRegistryEntry } from "@/types/ha";
 import { Cpu, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -15,6 +17,51 @@ export function DevicesView() {
   const { entities, devices, areas } = useHomeAssistant();
   const { activeItemId } = useSidebar();
   const [selectedEntity, setSelectedEntity] = useState<HassEntity | null>(null);
+
+  // Filter state
+  const { filters, setSearch, setAreas, clearAll } = useFilterState();
+
+  // Filter devices by search and area - must be before conditional return
+  const filteredDevices = useMemo(() => {
+    let result = devices;
+
+    // Search filter
+    if (filters.search) {
+      const searchLower = filters.search.toLowerCase();
+      result = result.filter((device) => {
+        const name = getDeviceDisplayName(device);
+        const manufacturer = device.manufacturer || "";
+        const model = device.model || "";
+        return (
+          name.toLowerCase().includes(searchLower) ||
+          manufacturer.toLowerCase().includes(searchLower) ||
+          model.toLowerCase().includes(searchLower)
+        );
+      });
+    }
+
+    // Area filter
+    if (filters.areas.length > 0) {
+      result = result.filter((device) => {
+        if (filters.areas.includes("none")) {
+          if (!device.area_id) return true;
+        }
+        return device.area_id && filters.areas.includes(device.area_id);
+      });
+    }
+
+    return result;
+  }, [devices, filters.search, filters.areas]);
+
+  // Area options for filter - must be before conditional return
+  const areaOptions: SelectorOption[] = useMemo(() => {
+    const opts: SelectorOption[] = areas.map((area) => ({
+      value: area.area_id,
+      label: area.name,
+    }));
+    opts.unshift({ value: "none", label: "No Area" });
+    return opts;
+  }, [areas]);
 
   // If a device is selected, show its entities
   if (activeItemId) {
@@ -28,30 +75,48 @@ export function DevicesView() {
     );
   }
 
-  // Otherwise show all devices
+  // Show all devices
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-text-primary">Devices</h1>
-        <p className="text-text-secondary mt-1">
-          {devices.length} devices registered
-        </p>
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="p-4 border-b border-border">
+        <h1 className="text-xl font-bold text-text-primary">Devices</h1>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <AnimatePresence mode="popLayout">
-          {devices.map((device) => (
-            <DeviceCard key={device.id} device={device} areas={areas} />
-          ))}
-        </AnimatePresence>
-      </div>
+      {/* Filter Bar */}
+      <SimpleFilterBar
+        search={filters.search}
+        onSearchChange={setSearch}
+        areas={filters.areas}
+        onAreasChange={setAreas}
+        onClearAll={clearAll}
+        areaOptions={areaOptions}
+        filteredCount={filteredDevices.length}
+        totalCount={devices.length}
+        searchPlaceholder="Search devices..."
+      />
 
-      {devices.length === 0 && (
-        <div className="text-center py-12 text-text-secondary">
-          <Cpu className="w-12 h-12 mx-auto mb-4 opacity-50" />
-          <p>No devices registered</p>
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto p-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <AnimatePresence mode="popLayout">
+            {filteredDevices.map((device) => (
+              <DeviceCard key={device.id} device={device} areas={areas} />
+            ))}
+          </AnimatePresence>
         </div>
-      )}
+
+        {filteredDevices.length === 0 && (
+          <div className="text-center py-12 text-text-secondary">
+            <Cpu className="w-12 h-12 mx-auto mb-4 opacity-50" />
+            <p>
+              {devices.length === 0
+                ? "No devices registered"
+                : "No devices match your filters"}
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

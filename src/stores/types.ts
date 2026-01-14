@@ -71,23 +71,6 @@ export interface FloorRegistryEntry {
   aliases: string[];
 }
 
-// History State from HA
-export interface HistoryState {
-  state: string;
-  last_changed: string;
-  last_updated: string;
-  attributes: Record<string, unknown>;
-}
-
-// History Cache Entry
-export interface HistoryCache {
-  entityId: string;
-  states: HistoryState[];
-  startTime: string;
-  endTime: string;
-  fetchedAt: number;
-}
-
 // Registry Event from WebSocket
 export interface RegistryEvent {
   event_type: string;
@@ -161,20 +144,6 @@ export interface RegistryStore {
   removeArea: (areaId: string) => void;
   debouncedRebuildMaps: () => void;
   rebuildMaps: () => void;
-  reset: () => void;
-}
-
-// History Store Interface
-export interface HistoryStore {
-  cache: Map<string, HistoryCache>;
-  loading: Set<string>;
-  errors: Map<string, string>;
-  defaultTimeRange: number; // hours
-  cacheMaxAge: number; // milliseconds
-
-  fetchHistory: (conn: Connection, entityId: string, hours?: number) => Promise<HistoryState[]>;
-  clearCache: (entityId?: string) => void;
-  isStale: (entityId: string) => boolean;
   reset: () => void;
 }
 
