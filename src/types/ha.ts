@@ -40,6 +40,7 @@ export interface DeviceRegistryEntry {
   identifiers: [string, string][];
   connections: [string, string][];
   configuration_url: string | null;
+  labels: string[];
 }
 
 export interface AreaRegistryEntry {
@@ -49,6 +50,7 @@ export interface AreaRegistryEntry {
   icon: string | null;
   floor_id: string | null;
   aliases: string[];
+  labels: string[];
 }
 
 export interface EntityRegistryEntry {
