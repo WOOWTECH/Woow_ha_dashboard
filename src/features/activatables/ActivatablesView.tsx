@@ -9,6 +9,8 @@ import { SimpleFilterBar, type SelectorOption } from "@/components/filtering";
 import type { HassEntity } from "@/types/ha";
 import { Play, Zap, Bot, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { EntityLabels } from "@/components/labels";
+import { useRegistryStore } from "@/stores/registryStore";
 
 type ActivatableType = "scenes" | "scripts" | "automations";
 
@@ -207,6 +209,9 @@ function ActivatableCard({
   onToggle,
   onClick,
 }: ActivatableCardProps) {
+  const entities = useRegistryStore((state) => state.entities);
+  const registryEntry = entities.find((e) => e.entity_id === entity.entity_id);
+
   const name = entity.attributes.friendly_name || entity.entity_id.split(".")[1];
   const lastTriggered = entity.attributes.last_triggered as string | undefined;
   const isOn = entity.state === "on";
@@ -248,6 +253,12 @@ function ActivatableCard({
         <div className="flex items-center gap-1 text-xs text-text-secondary mb-3">
           <Clock className="w-3 h-3" />
           <span>Last: {formattedLastTriggered}</span>
+        </div>
+      )}
+
+      {registryEntry?.labels && registryEntry.labels.length > 0 && (
+        <div className="mb-3">
+          <EntityLabels labelIds={registryEntry.labels} />
         </div>
       )}
 
