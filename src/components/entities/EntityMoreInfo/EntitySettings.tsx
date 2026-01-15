@@ -4,7 +4,8 @@ import React, { useState } from "react";
 import type { Connection } from "home-assistant-js-websocket";
 import type { EntityRegistryEntry, AreaRegistryEntry } from "@/stores/types";
 import { useRegistryStore } from "@/stores";
-import { Settings, Edit2, Check, X, ToggleLeft, ToggleRight, Eye, EyeOff, MapPin, Cpu } from "lucide-react";
+import { Settings, Edit2, Check, X, ToggleLeft, ToggleRight, Eye, EyeOff, MapPin, Cpu, Tag } from "lucide-react";
+import { LabelPicker } from "@/components/labels";
 import { cn } from "@/lib/utils/cn";
 
 interface EntitySettingsProps {
@@ -106,6 +107,20 @@ export function EntitySettings({
       });
     } catch (error) {
       console.error("Failed to update entity area:", error);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleLabelsChange = async (newLabelIds: string[]) => {
+    if (!connection) return;
+    setIsUpdating(true);
+    try {
+      await updateEntity(connection, entityId, {
+        labels: newLabelIds,
+      });
+    } catch (error) {
+      console.error("Failed to update entity labels:", error);
     } finally {
       setIsUpdating(false);
     }
@@ -232,6 +247,18 @@ export function EntitySettings({
                 </option>
               ))}
             </select>
+          </div>
+
+          {/* Labels */}
+          <div className="space-y-1">
+            <label className="text-xs text-text-secondary flex items-center gap-1">
+              <Tag className="w-3 h-3" />
+              Labels
+            </label>
+            <LabelPicker
+              labelIds={registryEntry.labels || []}
+              onChange={handleLabelsChange}
+            />
           </div>
 
           {/* Device Link */}
