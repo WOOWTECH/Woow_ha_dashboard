@@ -9,6 +9,12 @@ import type {
   FloorRegistryEntry,
   EntityUpdatePayload,
   DeviceUpdatePayload,
+  CreateAreaPayload,
+  UpdateAreaPayload,
+  CreateFloorPayload,
+  UpdateFloorPayload,
+  CreateLabelPayload,
+  UpdateLabelPayload,
   RegistryEvent,
 } from "./types";
 
@@ -17,6 +23,7 @@ const REGISTRY_EVENTS = [
   "device_registry_updated",
   "area_registry_updated",
   "label_registry_updated",
+  "floor_registry_updated",
 ] as const;
 
 // Stable empty array to prevent infinite re-renders in selectors
@@ -163,6 +170,24 @@ export const useRegistryStore = create<RegistryStore>((set, get) => ({
             // Labels might not be supported
           }
           break;
+
+        case "floor_registry_updated":
+          if (action === "remove" && event.data.floor_id) {
+            state.removeFloor(event.data.floor_id);
+          } else if (event.data.floor_id) {
+            try {
+              const floors = await conn.sendMessagePromise<FloorRegistryEntry[]>({
+                type: "config/floor_registry/list",
+              });
+              const floor = floors.find((f) => f.floor_id === event.data.floor_id);
+              if (floor) {
+                state.upsertFloor(floor);
+              }
+            } catch {
+              // Floor might have been removed
+            }
+          }
+          break;
       }
     };
 
@@ -300,6 +325,215 @@ export const useRegistryStore = create<RegistryStore>((set, get) => ({
     get().debouncedRebuildMaps();
   },
 
+  upsertFloor: (floor: FloorRegistryEntry) => {
+    set((state) => {
+      const floors = state.floors.filter((f) => f.floor_id !== floor.floor_id);
+      floors.push(floor);
+      return { floors };
+    });
+    get().debouncedRebuildMaps();
+  },
+
+  removeFloor: (floorId: string) => {
+    set((state) => ({
+      floors: state.floors.filter((f) => f.floor_id !== floorId),
+    }));
+    get().debouncedRebuildMaps();
+  },
+
+  upsertLabel: (label: LabelRegistryEntry) => {
+    set((state) => {
+      const labels = state.labels.filter((l) => l.label_id !== label.label_id);
+      labels.push(label);
+      return { labels };
+    });
+    get().debouncedRebuildMaps();
+  },
+
+  removeLabel: (labelId: string) => {
+    set((state) => ({
+      labels: state.labels.filter((l) => l.label_id !== labelId),
+    }));
+    get().debouncedRebuildMaps();
+  },
+
+  // Area CRUD operations
+  createArea: async (conn: Connection, payload: CreateAreaPayload) => {
+    const result = await conn.sendMessagePromise<AreaRegistryEntry>({
+      type: "config/area_registry/create",
+      ...payload,
+    });
+    get().upsertArea(result);
+    return result;
+  },
+
+  updateArea: async (conn: Connection, areaId: string, payload: UpdateAreaPayload) => {
+    const state = get();
+    const previous = state.areaById.get(areaId);
+
+    if (!previous) {
+      throw new Error(`Area ${areaId} not found`);
+    }
+
+    // Optimistic update
+    state.upsertArea({ ...previous, ...payload } as AreaRegistryEntry);
+
+    try {
+      const result = await conn.sendMessagePromise<AreaRegistryEntry>({
+        type: "config/area_registry/update",
+        area_id: areaId,
+        ...payload,
+      });
+      state.upsertArea(result);
+      return result;
+    } catch (error) {
+      // Rollback on failure
+      state.upsertArea(previous);
+      throw error;
+    }
+  },
+
+  deleteArea: async (conn: Connection, areaId: string) => {
+    const state = get();
+    const previous = state.areaById.get(areaId);
+
+    if (!previous) {
+      throw new Error(`Area ${areaId} not found`);
+    }
+
+    // Optimistic delete
+    state.removeArea(areaId);
+
+    try {
+      await conn.sendMessagePromise({
+        type: "config/area_registry/delete",
+        area_id: areaId,
+      });
+    } catch (error) {
+      // Rollback on failure
+      state.upsertArea(previous);
+      throw error;
+    }
+  },
+
+  // Floor CRUD operations
+  createFloor: async (conn: Connection, payload: CreateFloorPayload) => {
+    const result = await conn.sendMessagePromise<FloorRegistryEntry>({
+      type: "config/floor_registry/create",
+      ...payload,
+    });
+    get().upsertFloor(result);
+    return result;
+  },
+
+  updateFloor: async (conn: Connection, floorId: string, payload: UpdateFloorPayload) => {
+    const state = get();
+    const previous = state.floorById.get(floorId);
+
+    if (!previous) {
+      throw new Error(`Floor ${floorId} not found`);
+    }
+
+    // Optimistic update
+    state.upsertFloor({ ...previous, ...payload } as FloorRegistryEntry);
+
+    try {
+      const result = await conn.sendMessagePromise<FloorRegistryEntry>({
+        type: "config/floor_registry/update",
+        floor_id: floorId,
+        ...payload,
+      });
+      state.upsertFloor(result);
+      return result;
+    } catch (error) {
+      // Rollback on failure
+      state.upsertFloor(previous);
+      throw error;
+    }
+  },
+
+  deleteFloor: async (conn: Connection, floorId: string) => {
+    const state = get();
+    const previous = state.floorById.get(floorId);
+
+    if (!previous) {
+      throw new Error(`Floor ${floorId} not found`);
+    }
+
+    // Optimistic delete
+    state.removeFloor(floorId);
+
+    try {
+      await conn.sendMessagePromise({
+        type: "config/floor_registry/delete",
+        floor_id: floorId,
+      });
+    } catch (error) {
+      // Rollback on failure
+      state.upsertFloor(previous);
+      throw error;
+    }
+  },
+
+  // Label CRUD operations
+  createLabel: async (conn: Connection, payload: CreateLabelPayload) => {
+    const result = await conn.sendMessagePromise<LabelRegistryEntry>({
+      type: "config/label_registry/create",
+      ...payload,
+    });
+    get().upsertLabel(result);
+    return result;
+  },
+
+  updateLabel: async (conn: Connection, labelId: string, payload: UpdateLabelPayload) => {
+    const state = get();
+    const previous = state.labelById.get(labelId);
+
+    if (!previous) {
+      throw new Error(`Label ${labelId} not found`);
+    }
+
+    // Optimistic update
+    state.upsertLabel({ ...previous, ...payload } as LabelRegistryEntry);
+
+    try {
+      const result = await conn.sendMessagePromise<LabelRegistryEntry>({
+        type: "config/label_registry/update",
+        label_id: labelId,
+        ...payload,
+      });
+      state.upsertLabel(result);
+      return result;
+    } catch (error) {
+      // Rollback on failure
+      state.upsertLabel(previous);
+      throw error;
+    }
+  },
+
+  deleteLabel: async (conn: Connection, labelId: string) => {
+    const state = get();
+    const previous = state.labelById.get(labelId);
+
+    if (!previous) {
+      throw new Error(`Label ${labelId} not found`);
+    }
+
+    // Optimistic delete
+    state.removeLabel(labelId);
+
+    try {
+      await conn.sendMessagePromise({
+        type: "config/label_registry/delete",
+        label_id: labelId,
+      });
+    } catch (error) {
+      // Rollback on failure
+      state.upsertLabel(previous);
+      throw error;
+    }
+  },
+
   debouncedRebuildMaps: () => {
     // Cancel any pending rebuild
     if (rebuildMapsTimeoutId) {
@@ -427,4 +661,70 @@ export const useAreaDevices = (areaId: string) => {
 
 export const useEntityToAreaMap = () => {
   return useRegistryStore((state) => state.entityToArea);
+};
+
+export const useFloorRegistry = (floorId: string) => {
+  return useRegistryStore((state) => state.floorById.get(floorId));
+};
+
+export const useFloorAreas = (floorId: string) => {
+  return useRegistryStore((state) => state.areasByFloor.get(floorId) ?? EMPTY_ARRAY);
+};
+
+export const useUnassignedAreas = () => {
+  return useRegistryStore((state) =>
+    state.areas.filter((a) => !a.floor_id).map((a) => a.area_id)
+  );
+};
+
+// Get label usage counts for settings page
+export const useLabelUsageCounts = () => {
+  return useRegistryStore((state) => {
+    const counts = new Map<string, { entities: number; devices: number; areas: number; total: number }>();
+
+    state.labels.forEach((label) => {
+      counts.set(label.label_id, { entities: 0, devices: 0, areas: 0, total: 0 });
+    });
+
+    state.entities.forEach((e) => {
+      e.labels?.forEach((labelId) => {
+        const c = counts.get(labelId);
+        if (c) {
+          c.entities++;
+          c.total++;
+        }
+      });
+    });
+
+    state.devices.forEach((d) => {
+      d.labels?.forEach((labelId) => {
+        const c = counts.get(labelId);
+        if (c) {
+          c.devices++;
+          c.total++;
+        }
+      });
+    });
+
+    state.areas.forEach((a) => {
+      a.labels?.forEach((labelId) => {
+        const c = counts.get(labelId);
+        if (c) {
+          c.areas++;
+          c.total++;
+        }
+      });
+    });
+
+    return counts;
+  });
+};
+
+// Get labels by IDs
+export const useLabelsById = (labelIds: string[]) => {
+  return useRegistryStore((state) =>
+    labelIds
+      .map((id) => state.labelById.get(id))
+      .filter((l): l is LabelRegistryEntry => l !== undefined)
+  );
 };
