@@ -41,6 +41,7 @@ export interface DeviceRegistryEntry {
   disabled_by: "user" | "integration" | "config_entry" | null;
   entry_type: "service" | null;
   configuration_url: string | null;
+  labels: string[];
 }
 
 // Area Registry Entry (from HA config/area_registry/list)
@@ -51,6 +52,7 @@ export interface AreaRegistryEntry {
   icon: string | null;
   floor_id: string | null;
   aliases: string[];
+  labels: string[];
 }
 
 // Label Registry Entry (from HA config/label_registry/list)
@@ -101,6 +103,55 @@ export interface DeviceUpdatePayload {
   name_by_user?: string | null;
   area_id?: string | null;
   disabled_by?: "user" | null;
+  labels?: string[];
+}
+
+// Area CRUD Payloads
+export interface CreateAreaPayload {
+  name: string;
+  picture?: string | null;
+  icon?: string | null;
+  floor_id?: string | null;
+  aliases?: string[];
+}
+
+export interface UpdateAreaPayload {
+  name?: string;
+  picture?: string | null;
+  icon?: string | null;
+  floor_id?: string | null;
+  aliases?: string[];
+  labels?: string[];
+}
+
+// Floor CRUD Payloads
+export interface CreateFloorPayload {
+  name: string;
+  level?: number;
+  icon?: string | null;
+  aliases?: string[];
+}
+
+export interface UpdateFloorPayload {
+  name?: string;
+  level?: number;
+  icon?: string | null;
+  aliases?: string[];
+}
+
+// Label CRUD Payloads
+export interface CreateLabelPayload {
+  name: string;
+  color?: string | null;
+  icon?: string | null;
+  description?: string | null;
+}
+
+export interface UpdateLabelPayload {
+  name?: string;
+  color?: string | null;
+  icon?: string | null;
+  description?: string | null;
 }
 
 // Registry Store Interface
@@ -139,12 +190,31 @@ export interface RegistryStore {
   upsertEntity: (entity: EntityRegistryEntry) => void;
   upsertDevice: (device: DeviceRegistryEntry) => void;
   upsertArea: (area: AreaRegistryEntry) => void;
+  upsertFloor: (floor: FloorRegistryEntry) => void;
   removeEntity: (entityId: string) => void;
   removeDevice: (deviceId: string) => void;
   removeArea: (areaId: string) => void;
+  removeFloor: (floorId: string) => void;
   debouncedRebuildMaps: () => void;
   rebuildMaps: () => void;
   reset: () => void;
+
+  // Area CRUD
+  createArea: (conn: Connection, payload: CreateAreaPayload) => Promise<AreaRegistryEntry>;
+  updateArea: (conn: Connection, areaId: string, payload: UpdateAreaPayload) => Promise<AreaRegistryEntry>;
+  deleteArea: (conn: Connection, areaId: string) => Promise<void>;
+
+  // Floor CRUD
+  createFloor: (conn: Connection, payload: CreateFloorPayload) => Promise<FloorRegistryEntry>;
+  updateFloor: (conn: Connection, floorId: string, payload: UpdateFloorPayload) => Promise<FloorRegistryEntry>;
+  deleteFloor: (conn: Connection, floorId: string) => Promise<void>;
+
+  // Label CRUD
+  createLabel: (conn: Connection, payload: CreateLabelPayload) => Promise<LabelRegistryEntry>;
+  updateLabel: (conn: Connection, labelId: string, payload: UpdateLabelPayload) => Promise<LabelRegistryEntry>;
+  deleteLabel: (conn: Connection, labelId: string) => Promise<void>;
+  upsertLabel: (label: LabelRegistryEntry) => void;
+  removeLabel: (labelId: string) => void;
 }
 
 // UI Store Interface
