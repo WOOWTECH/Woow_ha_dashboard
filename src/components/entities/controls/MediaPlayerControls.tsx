@@ -16,7 +16,9 @@ import {
   Repeat,
   Repeat1,
   Square,
+  Library,
 } from "lucide-react";
+import { MediaBrowser } from "./MediaBrowser";
 import { cn } from "@/lib/utils/cn";
 
 // MediaPlayer feature flags (from Home Assistant)
@@ -58,9 +60,10 @@ interface MediaPlayerControlsProps {
 }
 
 export function MediaPlayerControls({ entity }: MediaPlayerControlsProps) {
-  const { callService } = useHomeAssistant();
+  const { callService, connection } = useHomeAssistant();
   const [isUpdating, setIsUpdating] = useState(false);
   const [currentPosition, setCurrentPosition] = useState<number>(0);
+  const [showMediaBrowser, setShowMediaBrowser] = useState(false);
   const positionIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const isPlaying = entity.state === "playing";
@@ -71,6 +74,8 @@ export function MediaPlayerControls({ entity }: MediaPlayerControlsProps) {
   const isMuted = entity.attributes.is_volume_muted as boolean | undefined;
   const mediaTitle = entity.attributes.media_title as string | undefined;
   const mediaArtist = entity.attributes.media_artist as string | undefined;
+  const mediaAlbum = entity.attributes.media_album_name as string | undefined;
+  const entityPicture = entity.attributes.entity_picture as string | undefined;
   const sourceList = entity.attributes.source_list as string[] | undefined;
   const currentSource = entity.attributes.source as string | undefined;
   const supportedFeatures = (entity.attributes.supported_features as number) || 0;
@@ -96,6 +101,7 @@ export function MediaPlayerControls({ entity }: MediaPlayerControlsProps) {
   const supportsShuffle = (supportedFeatures & MEDIA_PLAYER_FEATURES.SHUFFLE_SET) !== 0;
   const supportsRepeat = (supportedFeatures & MEDIA_PLAYER_FEATURES.REPEAT_SET) !== 0;
   const supportsSoundMode = (supportedFeatures & MEDIA_PLAYER_FEATURES.SELECT_SOUND_MODE) !== 0;
+  const supportsBrowseMedia = (supportedFeatures & MEDIA_PLAYER_FEATURES.BROWSE_MEDIA) !== 0;
 
   const volumePercent = volumeLevel !== undefined ? Math.round(volumeLevel * 100) : 0;
 
@@ -307,15 +313,36 @@ export function MediaPlayerControls({ entity }: MediaPlayerControlsProps) {
 
   return (
     <div className={cn("space-y-4", isUpdating && "opacity-70")}>
-      {/* Media Info */}
-      {(mediaTitle || mediaArtist) && (
-        <div className="p-3 rounded-lg bg-bg-secondary text-center">
-          {mediaTitle && (
-            <p className="font-medium text-text-primary truncate">{mediaTitle}</p>
+      {/* Media Info with Album Art */}
+      {(mediaTitle || mediaArtist || entityPicture) && (
+        <div className="flex items-center gap-4 p-3 rounded-lg bg-bg-secondary">
+          {/* Album Art */}
+          {entityPicture && (
+            <div className="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-bg-tertiary shadow-md">
+              <img
+                src={entityPicture}
+                alt={mediaAlbum || mediaTitle || "Album art"}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  // Hide image on error
+                  (e.target as HTMLImageElement).style.display = "none";
+                }}
+              />
+            </div>
           )}
-          {mediaArtist && (
-            <p className="text-sm text-text-secondary truncate">{mediaArtist}</p>
-          )}
+
+          {/* Track Info */}
+          <div className={cn("flex-1 min-w-0", !entityPicture && "text-center")}>
+            {mediaTitle && (
+              <p className="font-medium text-text-primary truncate">{mediaTitle}</p>
+            )}
+            {mediaArtist && (
+              <p className="text-sm text-text-secondary truncate">{mediaArtist}</p>
+            )}
+            {mediaAlbum && (
+              <p className="text-xs text-text-tertiary truncate mt-1">{mediaAlbum}</p>
+            )}
+          </div>
         </div>
       )}
 
@@ -481,6 +508,29 @@ export function MediaPlayerControls({ entity }: MediaPlayerControlsProps) {
           </select>
         </div>
       )}
+
+      {/* Browse Media Button */}
+      {supportsBrowseMedia && !isOff && (
+        <Button
+          variant="secondary"
+          onClick={() => setShowMediaBrowser(true)}
+          disabled={isUpdating}
+          className="w-full"
+        >
+          <Library className="w-4 h-4 mr-2" />
+          Browse Media
+        </Button>
+      )}
+
+      {/* Media Browser Modal */}
+      <MediaBrowser
+        isOpen={showMediaBrowser}
+        onClose={() => setShowMediaBrowser(false)}
+        entityId={entity.entity_id}
+        entityName={entity.attributes.friendly_name as string || entity.entity_id}
+        connection={connection}
+        callService={callService}
+      />
 
       {/* Power Toggle */}
       <div className="flex justify-center pt-2 border-t border-border">
