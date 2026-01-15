@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useSidebar } from "@/context/SidebarContext";
 import { useTheme } from "@/context/ThemeContext";
 import { cn } from "@/lib/utils/cn";
@@ -14,12 +14,46 @@ import {
   LogOut,
 } from "lucide-react";
 import { useHomeAssistant } from "@/hooks/useHomeAssistant";
+import { useAuth } from "@/context/AuthContext";
 import { SidebarNav } from "./SidebarNav";
+import {
+  NotificationBadge,
+  NotificationPanel,
+  useNotificationsStore,
+} from "@/features/notifications";
 
 export function Sidebar() {
-  const { collapsed, toggleCollapsed } = useSidebar();
+  const { collapsed, toggleCollapsed, activeSection, setActiveSection } = useSidebar();
   const { theme, toggle: toggleTheme } = useTheme();
-  const { disconnect, status } = useHomeAssistant();
+  const { disconnect, status, connection } = useHomeAssistant();
+  const { logout } = useAuth();
+
+  // Notification store actions
+  const fetchNotifications = useNotificationsStore((state) => state.fetchNotifications);
+  const subscribeToUpdates = useNotificationsStore((state) => state.subscribeToUpdates);
+  const togglePanel = useNotificationsStore((state) => state.togglePanel);
+  const isPanelOpen = useNotificationsStore((state) => state.isPanelOpen);
+
+  // Track subscription cleanup
+  const unsubscribeRef = useRef<(() => void) | null>(null);
+
+  // Initialize notifications when connected
+  useEffect(() => {
+    if (connection && status === "connected") {
+      // Fetch existing notifications
+      fetchNotifications(connection);
+
+      // Subscribe to real-time updates
+      unsubscribeRef.current = subscribeToUpdates(connection);
+    }
+
+    return () => {
+      if (unsubscribeRef.current) {
+        unsubscribeRef.current();
+        unsubscribeRef.current = null;
+      }
+    };
+  }, [connection, status, fetchNotifications, subscribeToUpdates]);
 
   return (
     <aside
@@ -73,35 +107,63 @@ export function Sidebar() {
       {/* Footer */}
       <div className="border-t border-border p-2">
         <div className={cn("flex", collapsed ? "flex-col gap-2" : "justify-between")}>
-          <button
-            onClick={toggleTheme}
-            className={cn(
-              "p-2 rounded-lg text-text-secondary hover:bg-bg-secondary hover:text-text-primary transition-colors",
-              collapsed && "mx-auto"
-            )}
-            title={theme === "light" ? "Dark mode" : "Light mode"}
-          >
-            {theme === "light" ? (
-              <Moon className="w-5 h-5" />
-            ) : (
-              <Sun className="w-5 h-5" />
-            )}
-          </button>
-
-          {status === "connected" && (
+          <div className={cn("flex", collapsed ? "flex-col gap-2" : "gap-1")}>
             <button
-              onClick={disconnect}
+              onClick={toggleTheme}
               className={cn(
-                "p-2 rounded-lg text-text-secondary hover:bg-red-500/10 hover:text-red-500 transition-colors",
+                "p-2 rounded-lg text-text-secondary hover:bg-bg-secondary hover:text-text-primary transition-colors",
                 collapsed && "mx-auto"
               )}
-              title="Disconnect"
+              title={theme === "light" ? "Dark mode" : "Light mode"}
             >
-              <LogOut className="w-5 h-5" />
+              {theme === "light" ? (
+                <Moon className="w-5 h-5" />
+              ) : (
+                <Sun className="w-5 h-5" />
+              )}
             </button>
-          )}
+
+            <NotificationBadge
+              onClick={togglePanel}
+              collapsed={collapsed}
+              active={isPanelOpen}
+            />
+
+            <button
+              onClick={() => setActiveSection("settings")}
+              className={cn(
+                "p-2 rounded-lg transition-colors",
+                activeSection === "settings"
+                  ? "bg-accent/10 text-accent"
+                  : "text-text-secondary hover:bg-bg-secondary hover:text-text-primary",
+                collapsed && "mx-auto"
+              )}
+              title="Settings"
+            >
+              <Settings className="w-5 h-5" />
+            </button>
+          </div>
+
+          <button
+            onClick={() => {
+              if (status === "connected") {
+                disconnect();
+              }
+              logout();
+            }}
+            className={cn(
+              "p-2 rounded-lg text-text-secondary hover:bg-red-500/10 hover:text-red-500 transition-colors",
+              collapsed && "mx-auto"
+            )}
+            title="Logout"
+          >
+            <LogOut className="w-5 h-5" />
+          </button>
         </div>
       </div>
+
+      {/* Notification Panel */}
+      <NotificationPanel />
     </aside>
   );
 }
