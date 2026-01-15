@@ -15,6 +15,9 @@ import {
 import { useLights, getBrightnessPercent } from "../hooks/useLights";
 import { Lightbulb, LightbulbOff } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { isUnavailableState } from "@/lib/utils/stateUtils";
+import { EntityLabels } from "@/components/labels";
+import { useRegistryStore } from "@/stores/registryStore";
 
 interface LightCardProps {
   entity: HassEntity;
@@ -23,9 +26,11 @@ interface LightCardProps {
 export function LightCard({ entity }: LightCardProps) {
   const { toggle, setBrightness } = useLights();
   const [isUpdating, setIsUpdating] = useState(false);
+  const entities = useRegistryStore((state) => state.entities);
+  const registryEntry = entities.find((e) => e.entity_id === entity.entity_id);
 
   const isOn = entity.state === "on";
-  const isUnavailable = entity.state === "unavailable";
+  const isUnavailable = isUnavailableState(entity.state);
   const brightness = getBrightnessPercent(entity);
   const friendlyName = entity.attributes.friendly_name || entity.entity_id;
 
@@ -79,6 +84,12 @@ export function LightCard({ entity }: LightCardProps) {
       </CardHeader>
 
       <CardSubtitle>{entity.entity_id}</CardSubtitle>
+
+      {registryEntry?.labels && registryEntry.labels.length > 0 && (
+        <div className="px-3 pb-1" onClick={(e) => e.stopPropagation()}>
+          <EntityLabels labelIds={registryEntry.labels} />
+        </div>
+      )}
 
       {supportsBrightness && isOn && !isUnavailable && (
         <CardContent>

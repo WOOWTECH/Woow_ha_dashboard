@@ -13,6 +13,8 @@ import {
 import { useSwitches } from "../hooks/useSwitches";
 import { ToggleRight, ToggleLeft } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { EntityLabels } from "@/components/labels";
+import { useRegistryStore } from "@/stores/registryStore";
 
 interface SwitchCardProps {
   entity: HassEntity;
@@ -21,6 +23,8 @@ interface SwitchCardProps {
 export function SwitchCard({ entity }: SwitchCardProps) {
   const { toggle } = useSwitches();
   const [isUpdating, setIsUpdating] = useState(false);
+  const entities = useRegistryStore((state) => state.entities);
+  const registryEntry = entities.find((e) => e.entity_id === entity.entity_id);
 
   const isOn = entity.state === "on";
   const isUnavailable = entity.state === "unavailable";
@@ -57,6 +61,12 @@ export function SwitchCard({ entity }: SwitchCardProps) {
       </CardHeader>
 
       <CardSubtitle>{entity.entity_id}</CardSubtitle>
+
+      {registryEntry?.labels && registryEntry.labels.length > 0 && (
+        <div className="px-3 pb-1" onClick={(e) => e.stopPropagation()}>
+          <EntityLabels labelIds={registryEntry.labels} />
+        </div>
+      )}
 
       <CardFooter>
         {isUnavailable ? (

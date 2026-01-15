@@ -17,6 +17,8 @@ import {
   Battery,
   Activity,
 } from "lucide-react";
+import { EntityLabels } from "@/components/labels";
+import { useRegistryStore } from "@/stores/registryStore";
 
 interface SensorCardProps {
   entity: HassEntity;
@@ -34,6 +36,9 @@ const deviceClassIcons: Record<string, React.ReactNode> = {
 };
 
 export function SensorCard({ entity }: SensorCardProps) {
+  const entities = useRegistryStore((state) => state.entities);
+  const registryEntry = entities.find((e) => e.entity_id === entity.entity_id);
+
   const isUnavailable = entity.state === "unavailable" || entity.state === "unknown";
   const friendlyName = entity.attributes.friendly_name || entity.entity_id;
   const unit = entity.attributes.unit_of_measurement || "";
@@ -57,6 +62,12 @@ export function SensorCard({ entity }: SensorCardProps) {
       </CardHeader>
 
       <CardSubtitle>{entity.entity_id}</CardSubtitle>
+
+      {registryEntry?.labels && registryEntry.labels.length > 0 && (
+        <div className="px-3 pb-1">
+          <EntityLabels labelIds={registryEntry.labels} />
+        </div>
+      )}
 
       <CardFooter>
         {isUnavailable ? (

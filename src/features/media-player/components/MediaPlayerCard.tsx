@@ -23,6 +23,9 @@ import {
   SkipForward,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { isUnavailableState } from "@/lib/utils/stateUtils";
+import { EntityLabels } from "@/components/labels";
+import { useRegistryStore } from "@/stores/registryStore";
 
 interface MediaPlayerCardProps {
   entity: HassEntity;
@@ -31,8 +34,10 @@ interface MediaPlayerCardProps {
 export function MediaPlayerCard({ entity }: MediaPlayerCardProps) {
   const { playPause, setVolume } = useMediaPlayer();
   const [isUpdating, setIsUpdating] = useState(false);
+  const entities = useRegistryStore((state) => state.entities);
+  const registryEntry = entities.find((e) => e.entity_id === entity.entity_id);
 
-  const isUnavailable = entity.state === "unavailable";
+  const isUnavailable = isUnavailableState(entity.state);
   const isPlaying = entity.state === "playing";
   const isIdle = entity.state === "idle" || entity.state === "off";
   const friendlyName = entity.attributes.friendly_name || entity.entity_id;
@@ -97,6 +102,12 @@ export function MediaPlayerCard({ entity }: MediaPlayerCardProps) {
           entity.entity_id
         )}
       </CardSubtitle>
+
+      {registryEntry?.labels && registryEntry.labels.length > 0 && (
+        <div className="px-3 pb-1">
+          <EntityLabels labelIds={registryEntry.labels} />
+        </div>
+      )}
 
       <CardContent>
         <div className="flex items-center gap-3">

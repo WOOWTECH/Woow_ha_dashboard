@@ -14,6 +14,9 @@ import {
 import { useClimate } from "../hooks/useClimate";
 import { Thermometer, ChevronUp, ChevronDown, Wind, Snowflake, Flame, Power } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { isUnavailableState } from "@/lib/utils/stateUtils";
+import { EntityLabels } from "@/components/labels";
+import { useRegistryStore } from "@/stores/registryStore";
 
 interface ClimateCardProps {
   entity: HassEntity;
@@ -32,8 +35,10 @@ const hvacModeIcons: Record<string, React.ReactNode> = {
 export function ClimateCard({ entity }: ClimateCardProps) {
   const { setTemperature } = useClimate();
   const [isUpdating, setIsUpdating] = useState(false);
+  const entities = useRegistryStore((state) => state.entities);
+  const registryEntry = entities.find((e) => e.entity_id === entity.entity_id);
 
-  const isUnavailable = entity.state === "unavailable";
+  const isUnavailable = isUnavailableState(entity.state);
   const isOff = entity.state === "off";
   const friendlyName = entity.attributes.friendly_name || entity.entity_id;
 
@@ -68,6 +73,12 @@ export function ClimateCard({ entity }: ClimateCardProps) {
       </CardHeader>
 
       <CardSubtitle>{entity.entity_id}</CardSubtitle>
+
+      {registryEntry?.labels && registryEntry.labels.length > 0 && (
+        <div className="px-3 pb-1">
+          <EntityLabels labelIds={registryEntry.labels} />
+        </div>
+      )}
 
       <CardContent>
         <div className="flex items-center justify-between">

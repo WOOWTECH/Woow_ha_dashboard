@@ -24,6 +24,8 @@ import {
   AlertCircle,
   CheckCircle,
 } from "lucide-react";
+import { EntityLabels } from "@/components/labels";
+import { useRegistryStore } from "@/stores/registryStore";
 
 interface BinarySensorCardProps {
   entity: HassEntity;
@@ -97,6 +99,9 @@ const defaultConfig = {
 };
 
 export function BinarySensorCard({ entity }: BinarySensorCardProps) {
+  const entities = useRegistryStore((state) => state.entities);
+  const registryEntry = entities.find((e) => e.entity_id === entity.entity_id);
+
   const isOn = entity.state === "on";
   const isUnavailable = entity.state === "unavailable";
   const friendlyName = entity.attributes.friendly_name || entity.entity_id;
@@ -115,6 +120,12 @@ export function BinarySensorCard({ entity }: BinarySensorCardProps) {
       </CardHeader>
 
       <CardSubtitle>{entity.entity_id}</CardSubtitle>
+
+      {registryEntry?.labels && registryEntry.labels.length > 0 && (
+        <div className="px-3 pb-1">
+          <EntityLabels labelIds={registryEntry.labels} />
+        </div>
+      )}
 
       <CardFooter>
         {isUnavailable ? (
