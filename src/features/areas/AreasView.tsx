@@ -1,22 +1,113 @@
 "use client";
 
-import React, { useState, useMemo, memo } from "react";
+import React, { useState, useMemo, memo, useCallback } from "react";
 import { useHomeAssistant } from "@/hooks/useHomeAssistant";
 import { useAreasWithCounts, useEntitiesByArea } from "@/hooks/useRegistry";
 import { useSidebar } from "@/context/SidebarContext";
 import { useFilterState } from "@/hooks/useFilterState";
+import { useRegistryStore } from "@/stores/registryStore";
 import { EntityCard } from "@/components/entities";
 import { EntityDetailModal } from "@/components/entities";
 import { SearchInput, MultiSelector, type SelectorOption } from "@/components/filtering";
 import type { HassEntity } from "@/types/ha";
-import { Home, ChevronRight, Filter, X } from "lucide-react";
+import type { AreaRegistryEntry, FloorRegistryEntry } from "@/stores/types";
+import { Home, ChevronRight, Filter, X, Plus, Building, Settings2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  FloorAccordion,
+  UnassignedAreasSection,
+  FloorModal,
+  AreaModal,
+} from "./components";
+import { EntityLabels } from "@/components/labels";
 
 export function AreasView() {
-  const { entities, areas, callService } = useHomeAssistant();
+  const { areas } = useHomeAssistant();
   const { activeItemId } = useSidebar();
   const areasWithCounts = useAreasWithCounts();
+  const floors = useRegistryStore((state) => state.floors);
+  const areasByFloor = useRegistryStore((state) => state.areasByFloor);
+  const areaById = useRegistryStore((state) => state.areaById);
+
   const [selectedEntity, setSelectedEntity] = useState<HassEntity | null>(null);
+  const [viewMode, setViewMode] = useState<"browse" | "manage">("browse");
+
+  // Modal states
+  const [floorModalOpen, setFloorModalOpen] = useState(false);
+  const [areaModalOpen, setAreaModalOpen] = useState(false);
+  const [editingFloor, setEditingFloor] = useState<FloorRegistryEntry | undefined>(undefined);
+  const [editingArea, setEditingArea] = useState<AreaRegistryEntry | undefined>(undefined);
+  const [defaultFloorIdForNewArea, setDefaultFloorIdForNewArea] = useState<string | null>(null);
+
+  // Track collapsed floors (starts empty = all expanded by default)
+  const [collapsedFloors, setCollapsedFloors] = useState<Set<string>>(new Set());
+  const [unassignedExpanded, setUnassignedExpanded] = useState(true);
+
+  // Helper to check if a floor is expanded
+  const isFloorExpanded = useCallback(
+    (floorId: string) => !collapsedFloors.has(floorId),
+    [collapsedFloors]
+  );
+
+  // Sort floors by level (highest first)
+  const sortedFloors = useMemo(() => {
+    return [...floors].sort((a, b) => b.level - a.level);
+  }, [floors]);
+
+  // Get areas for each floor
+  const getAreasForFloor = useCallback(
+    (floorId: string): AreaRegistryEntry[] => {
+      const areaIds = areasByFloor.get(floorId) || [];
+      return areaIds
+        .map((id) => areaById.get(id))
+        .filter((a): a is AreaRegistryEntry => !!a)
+        .sort((a, b) => a.name.localeCompare(b.name));
+    },
+    [areasByFloor, areaById]
+  );
+
+  // Get unassigned areas
+  const unassignedAreas = useMemo(() => {
+    return areas
+      .filter((a) => !a.floor_id)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [areas]);
+
+  // Toggle floor expansion (toggles collapsed state)
+  const toggleFloor = useCallback((floorId: string) => {
+    setCollapsedFloors((prev) => {
+      const next = new Set(prev);
+      if (next.has(floorId)) {
+        next.delete(floorId); // Was collapsed, now expand
+      } else {
+        next.add(floorId); // Was expanded, now collapse
+      }
+      return next;
+    });
+  }, []);
+
+  // Modal handlers
+  const handleAddFloor = useCallback(() => {
+    setEditingFloor(undefined);
+    setFloorModalOpen(true);
+  }, []);
+
+  const handleEditFloor = useCallback((floor: FloorRegistryEntry) => {
+    setEditingFloor(floor);
+    setFloorModalOpen(true);
+  }, []);
+
+  const handleAddArea = useCallback((floorId: string | null = null) => {
+    setEditingArea(undefined);
+    setDefaultFloorIdForNewArea(floorId);
+    setAreaModalOpen(true);
+  }, []);
+
+  const handleEditArea = useCallback((area: AreaRegistryEntry) => {
+    setEditingArea(area);
+    setDefaultFloorIdForNewArea(null);
+    setAreaModalOpen(true);
+  }, []);
 
   // If an area is selected, show its entities
   if (activeItemId) {
@@ -30,14 +121,140 @@ export function AreasView() {
     );
   }
 
-  // Otherwise show all areas
+  // Management Mode - Accordion View
+  if (viewMode === "manage") {
+    return (
+      <div className="p-6">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-2xl font-bold text-text-primary">Manage Areas</h1>
+            <p className="text-text-secondary mt-1">
+              {floors.length} floor{floors.length !== 1 ? "s" : ""}, {areas.length} area{areas.length !== 1 ? "s" : ""}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleAddFloor}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg
+                         bg-bg-secondary text-text-primary hover:bg-bg-primary
+                         transition-colors"
+            >
+              <Building className="w-4 h-4" />
+              Add Floor
+            </button>
+            <button
+              onClick={() => handleAddArea(null)}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg
+                         bg-accent text-white hover:bg-accent/80
+                         transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              Add Area
+            </button>
+            <button
+              onClick={() => setViewMode("browse")}
+              className="p-2 rounded-lg text-text-secondary hover:text-text-primary
+                         hover:bg-bg-secondary transition-colors"
+              title="Switch to browse view"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Floor Accordions */}
+        <div className="space-y-4">
+          {sortedFloors.map((floor) => (
+            <FloorAccordion
+              key={floor.floor_id}
+              floor={floor}
+              areas={getAreasForFloor(floor.floor_id)}
+              isExpanded={isFloorExpanded(floor.floor_id)}
+              onToggle={() => toggleFloor(floor.floor_id)}
+              onEditFloor={handleEditFloor}
+              onEditArea={handleEditArea}
+              onAddArea={handleAddArea}
+            />
+          ))}
+
+          {/* Unassigned Areas */}
+          <UnassignedAreasSection
+            areas={unassignedAreas}
+            isExpanded={unassignedExpanded}
+            onToggle={() => setUnassignedExpanded(!unassignedExpanded)}
+            onEditArea={handleEditArea}
+            onAddArea={() => handleAddArea(null)}
+          />
+
+          {/* Empty State */}
+          {floors.length === 0 && areas.length === 0 && (
+            <div className="text-center py-12 text-text-secondary">
+              <Building className="w-12 h-12 mx-auto mb-4 opacity-50" />
+              <h3 className="font-medium text-text-primary mb-1">No floors or areas</h3>
+              <p className="text-sm mb-4">Get started by adding a floor or area</p>
+              <div className="flex items-center justify-center gap-3">
+                <button
+                  onClick={handleAddFloor}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg
+                             bg-bg-secondary text-text-primary hover:bg-bg-primary
+                             transition-colors"
+                >
+                  <Building className="w-4 h-4" />
+                  Add Floor
+                </button>
+                <button
+                  onClick={() => handleAddArea(null)}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg
+                             bg-accent text-white hover:bg-accent/80
+                             transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add Area
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Modals */}
+        <FloorModal
+          isOpen={floorModalOpen}
+          onClose={() => setFloorModalOpen(false)}
+          floor={editingFloor}
+        />
+        <AreaModal
+          isOpen={areaModalOpen}
+          onClose={() => setAreaModalOpen(false)}
+          area={editingArea}
+          defaultFloorId={defaultFloorIdForNewArea}
+        />
+      </div>
+    );
+  }
+
+  // Browse Mode - Grid View (original)
   return (
     <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-text-primary">Areas</h1>
-        <p className="text-text-secondary mt-1">
-          {areas.length} areas configured
-        </p>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-text-primary">Areas</h1>
+          <p className="text-text-secondary mt-1">
+            {areas.length} areas configured
+          </p>
+        </div>
+
+        <button
+          onClick={() => setViewMode("manage")}
+          className="flex items-center gap-2 px-3 py-2 rounded-lg
+                     bg-bg-secondary text-text-primary hover:bg-bg-primary
+                     transition-colors"
+          title="Manage areas and floors"
+        >
+          <Settings2 className="w-4 h-4" />
+          Manage
+        </button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -52,6 +269,14 @@ export function AreasView() {
         <div className="text-center py-12 text-text-secondary">
           <Home className="w-12 h-12 mx-auto mb-4 opacity-50" />
           <p>No areas configured in Home Assistant</p>
+          <button
+            onClick={() => setViewMode("manage")}
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg
+                       bg-accent text-white hover:bg-accent/80 transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            Add Area
+          </button>
         </div>
       )}
     </div>
@@ -69,6 +294,8 @@ interface AreaCardProps {
 
 const AreaCard = memo(function AreaCard({ area }: AreaCardProps) {
   const { setActiveItem } = useSidebar();
+  const areaById = useRegistryStore((state) => state.areaById);
+  const fullArea = areaById.get(area.area_id);
 
   return (
     <motion.button
@@ -81,13 +308,18 @@ const AreaCard = memo(function AreaCard({ area }: AreaCardProps) {
                  transition-colors text-left group"
     >
       <div className="flex items-start justify-between">
-        <div>
+        <div className="flex-1 min-w-0">
           <h3 className="font-medium text-text-primary">{area.name}</h3>
           <p className="text-sm text-text-secondary mt-1">
             {area.entityCount} entities · {area.deviceCount} devices
           </p>
+          {fullArea?.labels && fullArea.labels.length > 0 && (
+            <div className="mt-2" onClick={(e) => e.stopPropagation()}>
+              <EntityLabels labelIds={fullArea.labels} />
+            </div>
+          )}
         </div>
-        <ChevronRight className="w-5 h-5 text-text-secondary group-hover:text-accent transition-colors" />
+        <ChevronRight className="w-5 h-5 text-text-secondary group-hover:text-accent transition-colors flex-shrink-0" />
       </div>
     </motion.button>
   );
