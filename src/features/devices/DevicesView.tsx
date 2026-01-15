@@ -12,6 +12,7 @@ import type { HassEntity, DeviceRegistryEntry } from "@/types/ha";
 import { Cpu, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getDeviceDisplayName } from "@/lib/ha/registry";
+import { EntityLabels } from "@/components/labels";
 
 export function DevicesView() {
   const { entities, devices, areas } = useHomeAssistant();
@@ -158,6 +159,11 @@ const DeviceCard = memo(function DeviceCard({ device, areas }: DeviceCardProps) 
               {device.manufacturer}
               {device.model && ` ${device.model}`}
             </p>
+          )}
+          {device.labels && device.labels.length > 0 && (
+            <div className="mt-2" onClick={(e) => e.stopPropagation()}>
+              <EntityLabels labelIds={device.labels} />
+            </div>
           )}
         </div>
         <ChevronRight className="w-5 h-5 text-text-secondary group-hover:text-accent transition-colors flex-shrink-0" />
