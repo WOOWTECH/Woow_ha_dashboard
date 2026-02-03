@@ -35,7 +35,7 @@ export function StatusBar() {
   if (status !== "connected") return null;
 
   return (
-    <div className="border-b border-border bg-bg-secondary/50">
+    <div className="bg-black/[0.02] dark:bg-white/[0.02]">
       <div className="container mx-auto px-4 py-3">
         <div className="flex flex-wrap items-center gap-4 md:gap-6">
           <StatItem

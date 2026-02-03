@@ -59,11 +59,11 @@ export function AttributesPanel({ entity, className }: AttributesPanelProps) {
   const otherAttrs = attributes.filter(([key]) => !importantKeys.includes(key));
 
   return (
-    <div className={cn("rounded-lg border border-border", className)}>
+    <div className={cn("rounded-[20px] bg-white/50 dark:bg-slate-800/50 overflow-hidden", className)}>
       {/* Header */}
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between p-3 hover:bg-bg-secondary/50 transition-colors"
+        className="w-full flex items-center justify-between p-3 bg-black/[0.02] dark:bg-white/[0.02] hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors"
       >
         <span className="text-sm font-medium text-text-primary">Attributes</span>
         <div className="flex items-center gap-2 text-text-secondary">
@@ -78,10 +78,10 @@ export function AttributesPanel({ entity, className }: AttributesPanelProps) {
 
       {/* Content */}
       {expanded && (
-        <div className="border-t border-border">
+        <div>
           {/* Important attributes */}
           {importantAttrs.length > 0 && (
-            <div className="p-3 space-y-2">
+            <div className="p-3 space-y-2 bg-transparent">
               {importantAttrs.map(([key, value]) => (
                 <AttributeRow
                   key={key}
@@ -97,7 +97,7 @@ export function AttributesPanel({ entity, className }: AttributesPanelProps) {
 
           {/* Other attributes */}
           {otherAttrs.length > 0 && (
-            <div className="border-t border-border p-3 space-y-2">
+            <div className="p-3 space-y-2 bg-black/[0.02] dark:bg-white/[0.02]">
               <p className="text-xs text-text-secondary mb-2">Other attributes</p>
               {otherAttrs.map(([key, value]) => (
                 <AttributeRow
@@ -113,7 +113,7 @@ export function AttributesPanel({ entity, className }: AttributesPanelProps) {
           )}
 
           {/* Entity ID */}
-          <div className="border-t border-border p-3">
+          <div className="p-3 bg-black/[0.03] dark:bg-white/[0.03]">
             <AttributeRow
               attrKey="entity_id"
               value={entity.entity_id}

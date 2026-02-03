@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { useShallow } from "zustand/react/shallow";
+import React from "react";
 import type { Connection } from "home-assistant-js-websocket";
 import type {
   RegistryStore,
@@ -359,10 +361,26 @@ export const useRegistryStore = create<RegistryStore>((set, get) => ({
 
   // Area CRUD operations
   createArea: async (conn: Connection, payload: CreateAreaPayload) => {
+    // Extract labels - they need to be set separately after creation
+    const { labels, ...createPayload } = payload;
+
+    // Create the area first
     const result = await conn.sendMessagePromise<AreaRegistryEntry>({
       type: "config/area_registry/create",
-      ...payload,
+      ...createPayload,
     });
+
+    // If labels provided, update the area with labels
+    if (labels && labels.length > 0) {
+      const updatedResult = await conn.sendMessagePromise<AreaRegistryEntry>({
+        type: "config/area_registry/update",
+        area_id: result.area_id,
+        labels,
+      });
+      get().upsertArea(updatedResult);
+      return updatedResult;
+    }
+
     get().upsertArea(result);
     return result;
   },
@@ -678,17 +696,23 @@ export const useUnassignedAreas = () => {
 };
 
 // Get label usage counts for settings page
+// Get label usage counts for settings page
 export const useLabelUsageCounts = () => {
-  return useRegistryStore((state) => {
-    const counts = new Map<string, { entities: number; devices: number; areas: number; total: number }>();
+  const labels = useRegistryStore((s) => s.labels);
+  const entities = useRegistryStore((s) => s.entities);
+  const devices = useRegistryStore((s) => s.devices);
+  const areas = useRegistryStore((s) => s.areas);
 
-    state.labels.forEach((label) => {
-      counts.set(label.label_id, { entities: 0, devices: 0, areas: 0, total: 0 });
+  return React.useMemo(() => {
+    const counts: Record<string, { entities: number; devices: number; areas: number; total: number }> = {};
+
+    labels.forEach((label) => {
+      counts[label.label_id] = { entities: 0, devices: 0, areas: 0, total: 0 };
     });
 
-    state.entities.forEach((e) => {
+    entities.forEach((e) => {
       e.labels?.forEach((labelId) => {
-        const c = counts.get(labelId);
+        const c = counts[labelId];
         if (c) {
           c.entities++;
           c.total++;
@@ -696,9 +720,9 @@ export const useLabelUsageCounts = () => {
       });
     });
 
-    state.devices.forEach((d) => {
+    devices.forEach((d) => {
       d.labels?.forEach((labelId) => {
-        const c = counts.get(labelId);
+        const c = counts[labelId];
         if (c) {
           c.devices++;
           c.total++;
@@ -706,9 +730,9 @@ export const useLabelUsageCounts = () => {
       });
     });
 
-    state.areas.forEach((a) => {
+    areas.forEach((a) => {
       a.labels?.forEach((labelId) => {
-        const c = counts.get(labelId);
+        const c = counts[labelId];
         if (c) {
           c.areas++;
           c.total++;
@@ -717,14 +741,17 @@ export const useLabelUsageCounts = () => {
     });
 
     return counts;
-  });
+  }, [labels, entities, devices, areas]);
 };
 
 // Get labels by IDs
 export const useLabelsById = (labelIds: string[]) => {
-  return useRegistryStore((state) =>
+  const labelById = useRegistryStore((s) => s.labelById);
+
+  return React.useMemo(() =>
     labelIds
-      .map((id) => state.labelById.get(id))
-      .filter((l): l is LabelRegistryEntry => l !== undefined)
+      .map((id) => labelById.get(id))
+      .filter((l): l is LabelRegistryEntry => l !== undefined),
+    [labelIds, labelById]
   );
 };

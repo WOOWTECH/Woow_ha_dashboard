@@ -77,7 +77,7 @@ export function SetupForm({ onSubmit, error }: SetupFormProps) {
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://homeassistant.local:8123"
-              className="w-full px-4 py-3 pl-10 rounded-lg border border-border bg-bg-card text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent"
+              className="w-full px-4 py-3 pl-10 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent"
             />
             <Home className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
           </div>
@@ -101,7 +101,7 @@ export function SetupForm({ onSubmit, error }: SetupFormProps) {
               value={token}
               onChange={(e) => setToken(e.target.value)}
               placeholder="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
-              className="w-full px-4 py-3 pl-10 rounded-lg border border-border bg-bg-card text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent"
+              className="w-full px-4 py-3 pl-10 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent"
             />
             <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
           </div>

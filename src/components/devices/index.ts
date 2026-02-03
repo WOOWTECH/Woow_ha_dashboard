@@ -1,0 +1,1 @@
+export { DeviceMoreInfo } from "./DeviceMoreInfo";

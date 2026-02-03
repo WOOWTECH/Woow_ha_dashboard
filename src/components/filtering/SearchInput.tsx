@@ -50,10 +50,11 @@ export function SearchInput({
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         className={cn(
-          "w-full pl-9 pr-9 py-2 text-sm rounded-lg",
-          "bg-bg-secondary border border-border",
+          "w-full pl-9 pr-9 py-2.5 text-sm rounded-[20px]",
+          "bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border border-transparent",
           "text-text-primary placeholder:text-text-secondary",
-          "focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent",
+          "focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-transparent",
+          "shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.15)]",
           "transition-all"
         )}
       />

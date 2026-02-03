@@ -21,16 +21,17 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-border bg-bg-card p-4 transition-all duration-200",
+        "rounded-[20px] border border-transparent bg-white/80 dark:bg-slate-900/60 backdrop-blur-[20px] p-4 transition-all duration-200 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.2)]", // Global Woowtech Style - no visible borders
         interactive && !unavailable && [
           "cursor-pointer",
-          "hover:shadow-lg hover:shadow-black/5 hover:scale-[1.02]",
+          "hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-black/20 hover:scale-[1.02]",
           "active:scale-[0.98]",
+          "dark:hover:bg-slate-800/60",
         ],
         active && !unavailable && [
-          "border-accent/50",
-          "shadow-md shadow-accent/10",
-          "bg-accent/5",
+          "border-accent/50 dark:border-accent/30",
+          "shadow-md shadow-accent/10 dark:shadow-accent/20",
+          "bg-accent/5 dark:bg-accent/10",
         ],
         unavailable && [
           "opacity-60",

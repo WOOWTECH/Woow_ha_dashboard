@@ -36,11 +36,7 @@ interface ToastProviderProps {
 
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const [mounted, setMounted] = useState(() => typeof window !== "undefined");
 
   const addToast = useCallback(
     (type: ToastType, message: string, duration = 4000) => {
@@ -104,7 +100,7 @@ function ToastItem({ toast, onClose }: ToastItemProps) {
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-lg border border-border bg-bg-card px-4 py-3 shadow-lg",
+        "flex items-center gap-3 rounded-lg border border-transparent bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-4 py-3 shadow-[0_4px_16px_rgba(0,0,0,0.1)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]",
         "animate-in slide-in-from-right-full duration-200"
       )}
     >

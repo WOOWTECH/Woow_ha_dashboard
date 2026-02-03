@@ -1,0 +1,15 @@
+
+> ha-dashboard@0.1.0 dev
+> next dev -p 4000
+
+▲ Next.js 16.1.1 (Turbopack)
+- Local:         http://localhost:4000
+- Network:       http://192.168.2.86:4000
+
+✓ Starting...
+✓ Ready in 688ms
+ GET /dashboard 200 in 1076ms (compile: 966ms, render: 111ms)
+ GET / 200 in 315ms (compile: 13ms, render: 302ms)
+ GET / 200 in 28ms (compile: 3ms, render: 24ms)
+✓ Compiled in 66ms
+✓ Compiled in 7ms

@@ -35,67 +35,149 @@ import {
   WifiOff,
   Rocket,
   Tag,
+  Type,
+  Sparkles,
 } from "lucide-react";
+import { useSiteSettings, PRESET_COLORS } from "@/stores/siteSettingsStore";
 import { UsersView } from "./users";
 import { LabelsSettings } from "./labels";
+import { AreasSettings } from "./areas";
+import { PermissionManager } from "./permissions";
+import { MdiIconPicker, getIconPath } from "@/components/ui/MdiIconPicker";
+import { MdiIcon } from "@/components/ui/MdiIcon";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 
-type SettingsTab = "profile" | "site" | "users" | "ha-config" | "labels";
+type SettingsTab = "profile" | "site" | "users" | "ha-config" | "labels" | "areas" | "permissions";
+
+const settingsTabs: { id: SettingsTab; label: string; icon: React.ElementType }[] = [
+  { id: "profile", label: "Profile", icon: User },
+  { id: "site", label: "Site", icon: Server },
+  { id: "users", label: "Users", icon: Users },
+  { id: "ha-config", label: "HA Config", icon: Home },
+  { id: "labels", label: "Labels", icon: Tag },
+  { id: "areas", label: "Areas", icon: MapPin },
+  { id: "permissions", label: "Permissions", icon: Shield },
+];
 
 export function SettingsView() {
   const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
+  const isMobile = useIsMobile();
 
   return (
-    <div className="flex h-full">
-      {/* Settings Sidebar */}
-      <div className="w-64 border-r border-border bg-bg-card">
-        <div className="p-4 border-b border-border">
-          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
-            <Settings className="w-5 h-5" />
-            Settings
-          </h1>
+    <div className={cn(
+      "flex h-full",
+      isMobile ? "flex-col p-0" : "flex-row gap-6 p-6"
+    )}>
+      {/* Mobile: Horizontal scrolling tabs */}
+      {isMobile && (
+        <div className="sticky top-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-b border-black/[0.05] dark:border-white/[0.05]">
+          <div className="flex items-center gap-1 p-3 overflow-x-auto scrollbar-hide">
+            {settingsTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={cn(
+                    "flex items-center gap-2 px-4 py-2 rounded-full whitespace-nowrap transition-all",
+                    "text-sm font-medium min-h-[44px]",
+                    isActive
+                      ? "bg-accent text-white shadow-md"
+                      : "bg-black/[0.03] dark:bg-white/[0.05] text-text-secondary hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+                  )}
+                >
+                  <Icon className="w-4 h-4" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
+      )}
 
-        <nav className="p-2 space-y-1">
-          <SettingsNavItem
-            icon={<User className="w-4 h-4" />}
-            label="Profile"
-            active={activeTab === "profile"}
-            onClick={() => setActiveTab("profile")}
-          />
-          <SettingsNavItem
-            icon={<Server className="w-4 h-4" />}
-            label="Site & Connection"
-            active={activeTab === "site"}
-            onClick={() => setActiveTab("site")}
-          />
-          <SettingsNavItem
-            icon={<Users className="w-4 h-4" />}
-            label="Users"
-            active={activeTab === "users"}
-            onClick={() => setActiveTab("users")}
-          />
-          <SettingsNavItem
-            icon={<Home className="w-4 h-4" />}
-            label="Home Assistant"
-            active={activeTab === "ha-config"}
-            onClick={() => setActiveTab("ha-config")}
-          />
-          <SettingsNavItem
-            icon={<Tag className="w-4 h-4" />}
-            label="Labels"
-            active={activeTab === "labels"}
-            onClick={() => setActiveTab("labels")}
-          />
-        </nav>
-      </div>
+      {/* Desktop: Settings Sidebar Card */}
+      {!isMobile && (
+        <div className="w-72 flex-shrink-0">
+          <div className="rounded-[20px] bg-white/70 dark:bg-slate-900/60 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] border border-transparent overflow-hidden">
+            {/* Card Header */}
+            <div className="p-4 bg-black/[0.02] dark:bg-white/[0.02] border-b border-black/[0.03] dark:border-white/[0.03]">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
+                  <Settings className="w-5 h-5 text-accent" />
+                </div>
+                <div>
+                  <h1 className="text-lg font-bold text-text-primary">Settings</h1>
+                  <p className="text-xs text-text-secondary">Configure your dashboard</p>
+                </div>
+              </div>
+            </div>
 
-      {/* Settings Content */}
-      <div className="flex-1 overflow-y-auto">
-        {activeTab === "profile" && <ProfileSettings />}
-        {activeTab === "site" && <SiteSettings />}
-        {activeTab === "users" && <UsersView />}
-        {activeTab === "ha-config" && <HAConfigSettings />}
-        {activeTab === "labels" && <LabelsSettings />}
+            {/* Navigation List */}
+            <nav className="p-3 space-y-1">
+              <SettingsNavItem
+                icon={<User className="w-4 h-4" />}
+                label="Profile"
+                active={activeTab === "profile"}
+                onClick={() => setActiveTab("profile")}
+              />
+              <SettingsNavItem
+                icon={<Server className="w-4 h-4" />}
+                label="Site & Connection"
+                active={activeTab === "site"}
+                onClick={() => setActiveTab("site")}
+              />
+              <SettingsNavItem
+                icon={<Users className="w-4 h-4" />}
+                label="Users"
+                active={activeTab === "users"}
+                onClick={() => setActiveTab("users")}
+              />
+              <SettingsNavItem
+                icon={<Home className="w-4 h-4" />}
+                label="Home Assistant"
+                active={activeTab === "ha-config"}
+                onClick={() => setActiveTab("ha-config")}
+              />
+              <SettingsNavItem
+                icon={<Tag className="w-4 h-4" />}
+                label="Labels"
+                active={activeTab === "labels"}
+                onClick={() => setActiveTab("labels")}
+              />
+              <SettingsNavItem
+                icon={<MapPin className="w-4 h-4" />}
+                label="Areas"
+                active={activeTab === "areas"}
+                onClick={() => setActiveTab("areas")}
+              />
+              <SettingsNavItem
+                icon={<Shield className="w-4 h-4" />}
+                label="Permissions"
+                active={activeTab === "permissions"}
+                onClick={() => setActiveTab("permissions")}
+              />
+            </nav>
+          </div>
+        </div>
+      )}
+
+      {/* Settings Content Card */}
+      <div className="flex-1 min-w-0">
+        <div className={cn(
+          "h-full overflow-hidden",
+          !isMobile && "rounded-[20px] bg-white/70 dark:bg-slate-900/60 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] border border-transparent"
+        )}>
+          <div className="h-full overflow-y-auto">
+            {activeTab === "profile" && <ProfileSettings />}
+            {activeTab === "site" && <SiteSettings />}
+            {activeTab === "users" && <UsersView />}
+            {activeTab === "ha-config" && <HAConfigSettings />}
+            {activeTab === "labels" && <LabelsSettings />}
+            {activeTab === "areas" && <AreasSettings />}
+            {activeTab === "permissions" && <PermissionManager />}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -113,10 +195,10 @@ function SettingsNavItem({ icon, label, active, onClick }: SettingsNavItemProps)
     <button
       onClick={onClick}
       className={cn(
-        "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
+        "w-full flex items-center gap-3 px-4 py-3 rounded-[20px] transition-all",
         active
-          ? "bg-accent/10 text-accent"
-          : "text-text-secondary hover:bg-bg-secondary hover:text-text-primary"
+          ? "bg-accent/10 text-accent border border-accent/20 shadow-[0_2px_8px_rgba(0,0,0,0.04)]"
+          : "text-text-secondary hover:bg-white/60 dark:hover:bg-slate-800/60 hover:text-text-primary hover:shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-transparent"
       )}
     >
       {icon}
@@ -183,8 +265,8 @@ function ProfileSettings() {
           <div>
             <label className="block text-sm text-text-secondary mb-1">Language</label>
             <select
-              className="w-full px-3 py-2 rounded-lg bg-bg-secondary border border-border
-                         text-text-primary focus:outline-none focus:ring-2 focus:ring-accent"
+              className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
+                         text-text-primary focus:outline-none focus:ring-1 focus:ring-accent/50"
               defaultValue="en"
             >
               <option value="en">English</option>
@@ -208,11 +290,221 @@ function SiteSettings() {
     return "";
   });
 
+  // Site branding settings from Zustand store
+  const siteTitle = useSiteSettings((state) => state.siteTitle);
+  const siteIcon = useSiteSettings((state) => state.siteIcon);
+  const primaryColor = useSiteSettings((state) => state.primaryColor);
+  const setSiteTitle = useSiteSettings((state) => state.setSiteTitle);
+  const setSiteIcon = useSiteSettings((state) => state.setSiteIcon);
+  const setPrimaryColor = useSiteSettings((state) => state.setPrimaryColor);
+  const resetToDefaults = useSiteSettings((state) => state.resetToDefaults);
+
+  // Save button feedback state
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [showIconPicker, setShowIconPicker] = useState(false);
+
+  const handleSaveBranding = () => {
+    setSaving(true);
+    // Force a re-read from localStorage to ensure persistence
+    // (Zustand already auto-saves, but this provides user feedback)
+    setTimeout(() => {
+      setSaving(false);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2000);
+    }, 300);
+  };
+
   const isConnected = status === "connected";
 
   return (
     <div className="p-6 max-w-2xl">
       <h2 className="text-lg font-semibold text-text-primary mb-6">Site & Home Assistant Settings</h2>
+
+      {/* Site Branding Section */}
+      <SettingsSection
+        icon={<Sparkles className="w-5 h-5" />}
+        title="Site Branding"
+        description="Customize your dashboard appearance"
+      >
+        <div className="space-y-6">
+          {/* Site Title */}
+          <div>
+            <label className="block text-sm text-text-secondary mb-1">
+              <Type className="w-4 h-4 inline mr-1" />
+              App Title
+            </label>
+            <input
+              type="text"
+              value={siteTitle}
+              onChange={(e) => setSiteTitle(e.target.value)}
+              placeholder="HA Dashboard"
+              className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
+                         text-text-primary placeholder:text-text-secondary
+                         focus:outline-none focus:ring-1 focus:ring-accent/50"
+            />
+            <p className="text-xs text-text-secondary mt-1">
+              Displayed in the browser tab and header
+            </p>
+          </div>
+
+          {/* Site Icon */}
+          <div>
+            <label className="block text-sm text-text-secondary mb-2">
+              <Home className="w-4 h-4 inline mr-1" />
+              Site Icon
+            </label>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowIconPicker(true)}
+                className="flex items-center gap-3 px-4 py-3 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
+                           hover:shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_2px_8px_rgba(0,0,0,0.25)] transition-all"
+              >
+                <div
+                  className="w-10 h-10 rounded-lg flex items-center justify-center"
+                  style={{ backgroundColor: primaryColor }}
+                >
+                  <MdiIcon path={getIconPath(siteIcon || "mdiHome") || ""} className="w-6 h-6 text-white" />
+                </div>
+                <div className="text-left">
+                  <p className="text-sm font-medium text-text-primary">
+                    {siteIcon ? siteIcon.replace("mdi", "") : "Home"}
+                  </p>
+                  <p className="text-xs text-text-secondary">Click to change</p>
+                </div>
+              </button>
+            </div>
+            <p className="text-xs text-text-secondary mt-2">
+              Shown in the sidebar and header
+            </p>
+            {showIconPicker && (
+              <div className="mt-3">
+                <MdiIconPicker
+                  value={siteIcon || "mdiHome"}
+                  onChange={(icon) => {
+                    setSiteIcon(icon);
+                    setShowIconPicker(false);
+                  }}
+                  onClose={() => setShowIconPicker(false)}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Primary Color Picker */}
+          <div>
+            <label className="block text-sm text-text-secondary mb-2">
+              <Palette className="w-4 h-4 inline mr-1" />
+              Theme Color
+            </label>
+            <div className="flex flex-wrap gap-3">
+              {PRESET_COLORS.map((color) => (
+                <button
+                  key={color.value}
+                  onClick={() => setPrimaryColor(color.value)}
+                  className="w-10 h-10 rounded-full transition-all duration-200
+                             hover:scale-110 active:scale-95"
+                  style={{
+                    backgroundColor: color.value,
+                    boxShadow: primaryColor === color.value
+                      ? `0 0 20px ${color.value}80, 0 0 0 4px white, 0 0 0 6px ${color.value}`
+                      : "none",
+                  }}
+                  title={color.name}
+                />
+              ))}
+            </div>
+            <p className="text-xs text-text-secondary mt-2">
+              Current: <span className="font-mono">{primaryColor}</span>
+            </p>
+          </div>
+
+          {/* Live Preview */}
+          <div className="pt-2">
+            <label className="block text-sm text-text-secondary mb-2">
+              Live Preview
+            </label>
+            <div
+              className="p-4 rounded-[20px] bg-white/70 dark:bg-black/20 backdrop-blur-md border border-transparent
+                         shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)]"
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <div
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-white"
+                  style={{ backgroundColor: primaryColor }}
+                >
+                  <MdiIcon path={getIconPath(siteIcon || "mdiHome") || ""} className="w-4 h-4" />
+                </div>
+                <span className="font-semibold text-[#212121]">{siteTitle || "HA Dashboard"}</span>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  className="px-3 py-1.5 rounded-lg text-white text-sm font-medium
+                             transition-all hover:opacity-90"
+                  style={{ backgroundColor: primaryColor }}
+                >
+                  Primary Button
+                </button>
+                <button
+                  className="px-3 py-1.5 rounded-lg text-sm font-medium border
+                             transition-all hover:opacity-80"
+                  style={{
+                    borderColor: primaryColor,
+                    color: primaryColor,
+                  }}
+                >
+                  Secondary
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Save & Reset Buttons */}
+          <div className="flex items-center justify-between pt-4 mt-4 bg-black/[0.02] dark:bg-white/[0.02] -mx-6 px-6 pb-4">
+            <button
+              onClick={resetToDefaults}
+              className="text-sm text-text-secondary hover:text-red-500 transition-colors"
+            >
+              Reset to defaults
+            </button>
+            <button
+              onClick={handleSaveBranding}
+              disabled={saving}
+              className={cn(
+                "flex items-center gap-2 px-6 py-2.5 rounded-lg font-medium transition-all",
+                saveSuccess
+                  ? "bg-green-500 text-white"
+                  : "bg-accent text-white hover:opacity-90"
+              )}
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Saving...
+                </>
+              ) : saveSuccess ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  Saved!
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4" />
+                  Save Changes
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Success Message */}
+          {saveSuccess && (
+            <div className="p-3 rounded-lg bg-green-500/10 text-green-600 text-sm flex items-center gap-2">
+              <Check className="w-4 h-4" />
+              Your branding settings have been saved and applied!
+            </div>
+          )}
+        </div>
+      </SettingsSection>
 
       {/* Connection Status */}
       <SettingsSection
@@ -249,9 +541,9 @@ function SiteSettings() {
               value={haUrl}
               onChange={(e) => setHaUrl(e.target.value)}
               placeholder="http://homeassistant.local:8123"
-              className="w-full px-3 py-2 rounded-lg bg-bg-secondary border border-border
+              className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                          text-text-primary placeholder:text-text-secondary
-                         focus:outline-none focus:ring-2 focus:ring-accent"
+                         focus:outline-none focus:ring-1 focus:ring-accent/50"
             />
             <p className="text-xs text-text-secondary mt-1">
               The URL of your Home Assistant instance
@@ -367,6 +659,18 @@ interface HAConfig {
   country: string;
 }
 
+interface HAConfigResponse {
+  location_name?: string;
+  latitude?: number;
+  longitude?: number;
+  elevation?: number;
+  unit_system?: { length_unit?: string };
+  currency?: string;
+  time_zone?: string;
+  language?: string;
+  country?: string;
+}
+
 function HAConfigSettings() {
   const { connection, status } = useHomeAssistant();
   const [config, setConfig] = useState<HAConfig | null>(null);
@@ -389,21 +693,21 @@ function HAConfigSettings() {
       }
 
       try {
-        const result = await connection.sendMessagePromise<{ config: HAConfig }>({
+        const result = await connection.sendMessagePromise<HAConfigResponse>({
           type: "get_config",
         });
 
         if (result) {
           const haConfig: HAConfig = {
-            location_name: (result as any).location_name || "",
-            latitude: (result as any).latitude || 0,
-            longitude: (result as any).longitude || 0,
-            elevation: (result as any).elevation || 0,
-            unit_system: (result as any).unit_system?.length_unit === "mi" ? "imperial" : "metric",
-            currency: (result as any).currency || "USD",
-            time_zone: (result as any).time_zone || "UTC",
-            language: (result as any).language || "en",
-            country: (result as any).country || "",
+            location_name: result.location_name || "",
+            latitude: result.latitude || 0,
+            longitude: result.longitude || 0,
+            elevation: result.elevation || 0,
+            unit_system: result.unit_system?.length_unit === "mi" ? "imperial" : "metric",
+            currency: result.currency || "USD",
+            time_zone: result.time_zone || "UTC",
+            language: result.language || "en",
+            country: result.country || "",
           };
           setConfig(haConfig);
           setFormData(haConfig);
@@ -525,9 +829,9 @@ function HAConfigSettings() {
               value={formData.location_name || ""}
               onChange={(e) => updateField("location_name", e.target.value)}
               placeholder="Home"
-              className="w-full px-3 py-2 rounded-lg bg-bg-secondary border border-border
+              className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                          text-text-primary placeholder:text-text-secondary
-                         focus:outline-none focus:ring-2 focus:ring-accent"
+                         focus:outline-none focus:ring-1 focus:ring-accent/50"
             />
             <p className="text-xs text-text-secondary mt-1">
               The name of your Home Assistant instance
@@ -541,9 +845,9 @@ function HAConfigSettings() {
               value={formData.country || ""}
               onChange={(e) => updateField("country", e.target.value)}
               placeholder="US"
-              className="w-full px-3 py-2 rounded-lg bg-bg-secondary border border-border
+              className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                          text-text-primary placeholder:text-text-secondary
-                         focus:outline-none focus:ring-2 focus:ring-accent"
+                         focus:outline-none focus:ring-1 focus:ring-accent/50"
             />
             <p className="text-xs text-text-secondary mt-1">
               ISO 3166-1 alpha-2 country code (e.g., US, GB, DE)
@@ -568,9 +872,9 @@ function HAConfigSettings() {
                 value={formData.latitude || ""}
                 onChange={(e) => updateField("latitude", parseFloat(e.target.value))}
                 placeholder="0.0"
-                className="w-full px-3 py-2 rounded-lg bg-bg-secondary border border-border
+                className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                            text-text-primary placeholder:text-text-secondary
-                           focus:outline-none focus:ring-2 focus:ring-accent"
+                           focus:outline-none focus:ring-1 focus:ring-accent/50"
               />
             </div>
             <div>
@@ -581,9 +885,9 @@ function HAConfigSettings() {
                 value={formData.longitude || ""}
                 onChange={(e) => updateField("longitude", parseFloat(e.target.value))}
                 placeholder="0.0"
-                className="w-full px-3 py-2 rounded-lg bg-bg-secondary border border-border
+                className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                            text-text-primary placeholder:text-text-secondary
-                           focus:outline-none focus:ring-2 focus:ring-accent"
+                           focus:outline-none focus:ring-1 focus:ring-accent/50"
               />
             </div>
           </div>
@@ -595,9 +899,9 @@ function HAConfigSettings() {
               value={formData.elevation || ""}
               onChange={(e) => updateField("elevation", parseInt(e.target.value, 10))}
               placeholder="0"
-              className="w-full px-3 py-2 rounded-lg bg-bg-secondary border border-border
+              className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                          text-text-primary placeholder:text-text-secondary
-                         focus:outline-none focus:ring-2 focus:ring-accent"
+                         focus:outline-none focus:ring-1 focus:ring-accent/50"
             />
           </div>
         </div>
@@ -643,9 +947,9 @@ function HAConfigSettings() {
             value={formData.time_zone || ""}
             onChange={(e) => updateField("time_zone", e.target.value)}
             placeholder="America/New_York"
-            className="w-full px-3 py-2 rounded-lg bg-bg-secondary border border-border
+            className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                        text-text-primary placeholder:text-text-secondary
-                       focus:outline-none focus:ring-2 focus:ring-accent"
+                       focus:outline-none focus:ring-1 focus:ring-accent/50"
           />
           <p className="text-xs text-text-secondary mt-1">
             IANA time zone (e.g., America/New_York, Europe/London, Asia/Tokyo)
@@ -666,9 +970,9 @@ function HAConfigSettings() {
             onChange={(e) => updateField("currency", e.target.value.toUpperCase())}
             placeholder="USD"
             maxLength={3}
-            className="w-full px-3 py-2 rounded-lg bg-bg-secondary border border-border
+            className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                        text-text-primary placeholder:text-text-secondary
-                       focus:outline-none focus:ring-2 focus:ring-accent uppercase"
+                       focus:outline-none focus:ring-1 focus:ring-accent/50 uppercase"
           />
           <p className="text-xs text-text-secondary mt-1">
             ISO 4217 currency code (e.g., USD, EUR, GBP)
@@ -686,8 +990,8 @@ function HAConfigSettings() {
           <select
             value={formData.language || "en"}
             onChange={(e) => updateField("language", e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-bg-secondary border border-border
-                       text-text-primary focus:outline-none focus:ring-2 focus:ring-accent"
+            className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
+                       text-text-primary focus:outline-none focus:ring-1 focus:ring-accent/50"
           >
             <option value="en">English</option>
             <option value="de">Deutsch</option>
@@ -721,10 +1025,10 @@ function UnitOption({ label, description, active, onClick }: UnitOptionProps) {
     <button
       onClick={onClick}
       className={cn(
-        "flex flex-col items-center gap-1 p-3 rounded-lg border-2 transition-all text-center",
+        "flex flex-col items-center gap-1 p-3 rounded-[20px] border-2 transition-all text-center",
         active
-          ? "border-accent bg-accent/10"
-          : "border-border bg-bg-secondary hover:border-accent/50"
+          ? "border-accent bg-accent/10 shadow-[0_2px_8px_rgba(0,0,0,0.04)]"
+          : "border-transparent bg-white/60 dark:bg-slate-800/60 shadow-[0_1px_4px_rgba(0,0,0,0.04)] hover:shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
       )}
     >
       <span className={cn("text-sm font-medium", active ? "text-accent" : "text-text-primary")}>
@@ -773,10 +1077,10 @@ function ThemeOption({ icon, label, active, onClick }: ThemeOptionProps) {
     <button
       onClick={onClick}
       className={cn(
-        "flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all",
+        "flex flex-col items-center gap-2 p-4 rounded-[20px] border-2 transition-all",
         active
-          ? "border-accent bg-accent/10"
-          : "border-border bg-bg-secondary hover:border-accent/50"
+          ? "border-accent bg-accent/10 shadow-[0_2px_8px_rgba(0,0,0,0.04)]"
+          : "border-transparent bg-white/60 dark:bg-slate-800/60 shadow-[0_1px_4px_rgba(0,0,0,0.04)] hover:shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
       )}
     >
       <div className={cn(active ? "text-accent" : "text-text-secondary")}>
@@ -1074,16 +1378,16 @@ function NetworkSettingsCard() {
                 onChange={(e) => setExternalUrl(e.target.value)}
                 placeholder="https://myha.duckdns.org"
                 className={cn(
-                  "w-full px-3 py-2 rounded-lg bg-bg-secondary border",
+                  "w-full px-3 py-2 rounded-lg border bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]",
                   "text-text-primary placeholder:text-text-secondary",
-                  "focus:outline-none focus:ring-2 focus:ring-accent",
-                  externalUrlError ? "border-red-500" : "border-border"
+                  "focus:outline-none focus:ring-1 focus:ring-accent/50",
+                  externalUrlError ? "border-red-500" : "border-transparent"
                 )}
               />
             </div>
             <button
               onClick={() => setIsExternalUrlVisible(!isExternalUrlVisible)}
-              className="p-2 rounded-lg bg-bg-secondary border border-border
+              className="p-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                          text-text-secondary hover:text-text-primary transition-colors"
               title={isExternalUrlVisible ? 'Hide URL' : 'Show URL'}
             >
@@ -1093,7 +1397,7 @@ function NetworkSettingsCard() {
               onClick={() => handleCopy(externalUrl, 'external')}
               disabled={!externalUrl}
               className={cn(
-                "p-2 rounded-lg bg-bg-secondary border border-border transition-colors",
+                "p-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)] transition-colors",
                 externalUrl
                   ? "text-text-secondary hover:text-text-primary"
                   : "text-text-secondary/50 cursor-not-allowed"
@@ -1149,17 +1453,17 @@ function NetworkSettingsCard() {
                 placeholder="http://192.168.1.117:8123"
                 disabled={autoInternalUrl}
                 className={cn(
-                  "w-full px-3 py-2 rounded-lg bg-bg-secondary border",
+                  "w-full px-3 py-2 rounded-lg border bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]",
                   "text-text-primary placeholder:text-text-secondary",
-                  "focus:outline-none focus:ring-2 focus:ring-accent",
-                  internalUrlError ? "border-red-500" : "border-border",
+                  "focus:outline-none focus:ring-1 focus:ring-accent/50",
+                  internalUrlError ? "border-red-500" : "border-transparent",
                   autoInternalUrl && "opacity-60 cursor-not-allowed"
                 )}
               />
             </div>
             <button
               onClick={() => setIsInternalUrlVisible(!isInternalUrlVisible)}
-              className="p-2 rounded-lg bg-bg-secondary border border-border
+              className="p-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                          text-text-secondary hover:text-text-primary transition-colors"
               title={isInternalUrlVisible ? 'Hide URL' : 'Show URL'}
             >
@@ -1169,7 +1473,7 @@ function NetworkSettingsCard() {
               onClick={() => handleCopy(internalUrl, 'internal')}
               disabled={!internalUrl}
               className={cn(
-                "p-2 rounded-lg bg-bg-secondary border border-border transition-colors",
+                "p-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)] transition-colors",
                 internalUrl
                   ? "text-text-secondary hover:text-text-primary"
                   : "text-text-secondary/50 cursor-not-allowed"
@@ -1249,9 +1553,9 @@ function NetworkSettingsCard() {
           disabled={!canLaunch}
           className={cn(
             "w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg",
-            "font-medium transition-colors",
+            "font-medium transition-all",
             canLaunch
-              ? "bg-bg-secondary text-text-primary hover:bg-bg-primary border border-border"
+              ? "border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)] text-text-primary hover:shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
               : "bg-bg-secondary/50 text-text-secondary/50 cursor-not-allowed"
           )}
         >

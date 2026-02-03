@@ -87,11 +87,11 @@ export function DeviceSettings({
   };
 
   return (
-    <div className={cn("rounded-lg border border-border", className)}>
+    <div className={cn("rounded-[20px] bg-white/50 dark:bg-slate-800/50 overflow-hidden", className)}>
       {/* Header */}
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between p-3 hover:bg-bg-secondary/50 transition-colors"
+        className="w-full flex items-center justify-between p-3 bg-black/[0.02] dark:bg-white/[0.02] hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors"
       >
         <div className="flex items-center gap-2">
           <Settings className="w-4 h-4 text-text-secondary" />
@@ -101,7 +101,7 @@ export function DeviceSettings({
 
       {/* Content */}
       {expanded && (
-        <div className="border-t border-border p-3 space-y-4">
+        <div className="p-3 space-y-4">
           {/* Custom Name */}
           <div className="space-y-1">
             <label className="text-xs text-text-secondary">Custom Name</label>
@@ -112,7 +112,7 @@ export function DeviceSettings({
                   value={nameValue}
                   onChange={(e) => setNameValue(e.target.value)}
                   placeholder={device.name || "Enter custom name..."}
-                  className="flex-1 px-2 py-1 text-sm rounded border border-border bg-bg-secondary text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="flex-1 px-2 py-1 text-sm rounded border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)] text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
                   disabled={isUpdating}
                 />
                 <button
@@ -154,7 +154,7 @@ export function DeviceSettings({
               value={device.area_id || ""}
               onChange={(e) => handleAreaChange(e.target.value || null)}
               disabled={isUpdating}
-              className="w-full px-2 py-1 text-sm rounded border border-border bg-bg-secondary text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+              className="w-full px-2 py-1 text-sm rounded border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)] text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
             >
               <option value="">No area</option>
               {areas.map((area) => (
@@ -178,7 +178,7 @@ export function DeviceSettings({
           </div>
 
           {/* Enable/Disable Toggle */}
-          <div className="pt-2 border-t border-border">
+          <div className="pt-3 mt-3 bg-black/[0.02] dark:bg-white/[0.02] -mx-3 px-3 pb-3">
             <button
               onClick={handleToggleDisabled}
               disabled={isUpdating}
@@ -200,7 +200,7 @@ export function DeviceSettings({
 
           {/* Via Device */}
           {device.via_device_id && (
-            <div className="pt-2 border-t border-border text-xs text-text-secondary">
+            <div className="pt-3 mt-3 bg-black/[0.03] dark:bg-white/[0.03] -mx-3 px-3 pb-3 text-xs text-text-secondary">
               <p>Connected via another device</p>
             </div>
           )}

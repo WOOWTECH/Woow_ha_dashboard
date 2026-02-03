@@ -5,6 +5,9 @@ import { useTheme } from "@/context/ThemeContext";
 import { useHomeAssistant } from "@/hooks/useHomeAssistant";
 import { Home, Sun, Moon, Settings, LogOut, Wifi, WifiOff } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { useSiteTitle, useSiteIcon } from "@/stores/siteSettingsStore";
+import { MdiIcon } from "@/components/ui/MdiIcon";
+import { getIconPath } from "@/components/ui/MdiIconPicker";
 
 interface HeaderProps {
   onSettingsClick?: () => void;
@@ -13,20 +16,22 @@ interface HeaderProps {
 export function Header({ onSettingsClick }: HeaderProps) {
   const { theme, toggle } = useTheme();
   const { status, disconnect } = useHomeAssistant();
+  const siteTitle = useSiteTitle();
+  const siteIcon = useSiteIcon();
 
   const isConnected = status === "connected";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg-primary/80 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 bg-black/[0.02] dark:bg-white/[0.02] backdrop-blur-sm">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-accent/10">
-              <Home className="w-5 h-5 text-accent" />
+              <MdiIcon path={getIconPath(siteIcon || "mdiHome") || ""} className="w-5 h-5 text-accent" />
             </div>
             <div>
-              <h1 className="font-semibold text-text-primary">HA Dashboard</h1>
+              <h1 className="font-semibold text-text-primary">{siteTitle || "HA Dashboard"}</h1>
               <div className="flex items-center gap-1.5">
                 {isConnected ? (
                   <>

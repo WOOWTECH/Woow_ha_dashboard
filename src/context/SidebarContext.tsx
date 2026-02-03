@@ -5,35 +5,48 @@ import React, {
   useContext,
   useState,
   useCallback,
-  useEffect,
 } from "react";
 
 export type SidebarSection =
-  | "areas"
-  | "devices"
-  | "entities"
-  | "scenes"
-  | "scripts"
-  | "automations"
-  | "calendar"
-  | "todo"
-  | "activity";
+  | "dashboard"
+  | "space"
+  | "control"
+  | "planner"
+  | "settings";
+
+export type SpaceTab = "areas" | "devices" | "entities" | "labels" | "history" | "activity";
+export type ControlTab = "automations" | "scripts" | "scenes" | "blueprints";
+export type PlannerTab = "calendar" | "todo";
+export type SidebarTab = SpaceTab | ControlTab | PlannerTab;
 
 interface SidebarState {
   collapsed: boolean;
   activeSection: SidebarSection;
-  activeItemId: string | null; // Selected area/domain/device id
+  activeTab: SidebarTab | null;
+  showOverview: boolean;
+  activeItemId: string | null; // Selected area/domain/device id within a tab view
   expandedSections: Set<string>;
+  // Mobile-specific state
+  mobileMenuOpen: boolean;
 }
 
 interface SidebarContextValue extends SidebarState {
   setCollapsed: (collapsed: boolean) => void;
   toggleCollapsed: () => void;
   setActiveSection: (section: SidebarSection) => void;
+  setActiveTab: (tab: SidebarTab | null) => void;
+  setShowOverview: (show: boolean) => void;
+  navigateToTab: (section: SidebarSection, tab: SidebarTab) => void;
+  navigateToTabWithItem: (section: SidebarSection, tab: SidebarTab, itemId: string | null) => void;
+  navigateToOverview: (section: SidebarSection) => void;
   setActiveItemId: (itemId: string | null) => void;
   setActiveItem: (section: SidebarSection, itemId: string | null) => void;
   toggleSection: (sectionId: string) => void;
   isExpanded: (sectionId: string) => boolean;
+  // Mobile-specific actions
+  setMobileMenuOpen: (open: boolean) => void;
+  toggleMobileMenu: () => void;
+  closeMobileMenu: () => void;
 }
 
 const SidebarContext = createContext<SidebarContextValue | null>(null);
@@ -45,20 +58,18 @@ interface SidebarProviderProps {
 }
 
 export function SidebarProvider({ children }: SidebarProviderProps) {
-  const [collapsed, setCollapsedState] = useState(false);
-  const [activeSection, setActiveSectionState] = useState<SidebarSection>("areas");
+  const [collapsed, setCollapsedState] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
+  });
+  const [activeSection, setActiveSectionState] = useState<SidebarSection>("dashboard");
+  const [activeTab, setActiveTabState] = useState<SidebarTab | null>(null);
+  const [showOverview, setShowOverviewState] = useState(true);
   const [activeItemId, setActiveItemIdState] = useState<string | null>(null);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(
-    new Set(["areas", "entities"])
+    new Set(["space", "control"])
   );
-
-  // Load collapsed state from localStorage
-  useEffect(() => {
-    const stored = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
-    if (stored === "true") {
-      setCollapsedState(true);
-    }
-  }, []);
+  const [mobileMenuOpen, setMobileMenuOpenState] = useState(false);
 
   const setCollapsed = useCallback((value: boolean) => {
     setCollapsedState(value);
@@ -75,9 +86,46 @@ export function SidebarProvider({ children }: SidebarProviderProps) {
 
   const setActiveSection = useCallback((section: SidebarSection) => {
     setActiveSectionState(section);
+    setActiveTabState(null);
+    setShowOverviewState(true);
     setActiveItemIdState(null);
     // Auto-expand the section
     setExpandedSections((prev) => new Set([...prev, section]));
+  }, []);
+
+  const setActiveTab = useCallback((tab: SidebarTab | null) => {
+    setActiveTabState(tab);
+    if (tab) {
+      setShowOverviewState(false);
+    }
+  }, []);
+
+  const setShowOverview = useCallback((show: boolean) => {
+    setShowOverviewState(show);
+    if (show) {
+      setActiveTabState(null);
+    }
+  }, []);
+
+  const navigateToTab = useCallback((section: SidebarSection, tab: SidebarTab) => {
+    setActiveSectionState(section);
+    setActiveTabState(tab);
+    setShowOverviewState(false);
+    setActiveItemIdState(null);
+  }, []);
+
+  const navigateToTabWithItem = useCallback((section: SidebarSection, tab: SidebarTab, itemId: string | null) => {
+    setActiveSectionState(section);
+    setActiveTabState(tab);
+    setShowOverviewState(false);
+    setActiveItemIdState(itemId);
+  }, []);
+
+  const navigateToOverview = useCallback((section: SidebarSection) => {
+    setActiveSectionState(section);
+    setActiveTabState(null);
+    setShowOverviewState(true);
+    setActiveItemIdState(null);
   }, []);
 
   const setActiveItemId = useCallback((itemId: string | null) => {
@@ -107,18 +155,42 @@ export function SidebarProvider({ children }: SidebarProviderProps) {
     [expandedSections]
   );
 
+  // Mobile menu actions
+  const setMobileMenuOpen = useCallback((open: boolean) => {
+    setMobileMenuOpenState(open);
+  }, []);
+
+  const toggleMobileMenu = useCallback(() => {
+    setMobileMenuOpenState((prev) => !prev);
+  }, []);
+
+  const closeMobileMenu = useCallback(() => {
+    setMobileMenuOpenState(false);
+  }, []);
+
   const value: SidebarContextValue = {
     collapsed,
     activeSection,
+    activeTab,
+    showOverview,
     activeItemId,
     expandedSections,
+    mobileMenuOpen,
     setCollapsed,
     toggleCollapsed,
     setActiveSection,
+    setActiveTab,
+    setShowOverview,
+    navigateToTab,
+    navigateToTabWithItem,
+    navigateToOverview,
     setActiveItemId,
     setActiveItem,
     toggleSection,
     isExpanded,
+    setMobileMenuOpen,
+    toggleMobileMenu,
+    closeMobileMenu,
   };
 
   return (

@@ -24,7 +24,7 @@ export function LabelCard({ label, usage, onEdit, onDelete }: LabelCardProps) {
       : "Not assigned to anything";
 
   return (
-    <div className="flex items-center justify-between p-4 rounded-lg border border-border bg-bg-card">
+    <div className="flex items-center justify-between p-4 rounded-[20px] border border-transparent bg-white/70 dark:bg-slate-900/60 backdrop-blur-md shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.2)]">
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-3 mb-1">
           <LabelChip label={label} size="md" />

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useCallback } from "react";
 import { cn } from "@/lib/utils/cn";
 
 interface SliderProps {
@@ -25,69 +25,54 @@ export function Slider({
   className,
 }: SliderProps) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [localValue, setLocalValue] = useState(value);
+  const [dragValue, setDragValue] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (!isDragging) {
-      setLocalValue(value);
-    }
-  }, [value, isDragging]);
+  // Use drag value while dragging, otherwise use prop value
+  const displayValue = dragValue !== null ? dragValue : value;
 
   const calculateValue = useCallback(
-    (clientX: number): number => {
-      if (!trackRef.current) return value;
-
-      const rect = trackRef.current.getBoundingClientRect();
+    (clientX: number, track: HTMLDivElement): number => {
+      const rect = track.getBoundingClientRect();
       const percentage = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
       const rawValue = min + percentage * (max - min);
       const steppedValue = Math.round(rawValue / step) * step;
       return Math.max(min, Math.min(max, steppedValue));
     },
-    [min, max, step, value]
+    [min, max, step]
   );
 
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
       if (disabled) return;
-      setIsDragging(true);
-      const newValue = calculateValue(e.clientX);
-      setLocalValue(newValue);
+      const track = trackRef.current;
+      if (!track) return;
+
+      const newValue = calculateValue(e.clientX, track);
+      setDragValue(newValue);
       onChange(newValue);
-    },
-    [disabled, calculateValue, onChange]
-  );
 
-  const handleMouseMove = useCallback(
-    (e: MouseEvent) => {
-      if (!isDragging || disabled) return;
-      const newValue = calculateValue(e.clientX);
-      setLocalValue(newValue);
-      onChange(newValue);
-    },
-    [isDragging, disabled, calculateValue, onChange]
-  );
+      const handleMouseMove = (moveEvent: MouseEvent) => {
+        const moveValue = calculateValue(moveEvent.clientX, track);
+        setDragValue(moveValue);
+        onChange(moveValue);
+      };
 
-  const handleMouseUp = useCallback(() => {
-    if (isDragging) {
-      setIsDragging(false);
-      onChangeEnd?.(localValue);
-    }
-  }, [isDragging, localValue, onChangeEnd]);
+      const handleMouseUp = () => {
+        const finalValue = dragValue ?? value;
+        setDragValue(null);
+        onChangeEnd?.(finalValue);
+        window.removeEventListener("mousemove", handleMouseMove);
+        window.removeEventListener("mouseup", handleMouseUp);
+      };
 
-  useEffect(() => {
-    if (isDragging) {
       window.addEventListener("mousemove", handleMouseMove);
       window.addEventListener("mouseup", handleMouseUp);
-    }
+    },
+    [disabled, calculateValue, onChange, onChangeEnd, dragValue, value]
+  );
 
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
-    };
-  }, [isDragging, handleMouseMove, handleMouseUp]);
-
-  const percentage = ((localValue - min) / (max - min)) * 100;
+  const percentage = ((displayValue - min) / (max - min)) * 100;
+  const isDragging = dragValue !== null;
 
   return (
     <div

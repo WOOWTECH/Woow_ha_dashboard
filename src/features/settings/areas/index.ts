@@ -1,0 +1,1 @@
+export { AreasSettings } from "./AreasSettings";

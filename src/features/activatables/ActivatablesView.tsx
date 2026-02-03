@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { useHomeAssistant } from "@/hooks/useHomeAssistant";
 import { useSidebar } from "@/context/SidebarContext";
 import { useFilterState } from "@/hooks/useFilterState";
 import { EntityDetailModal } from "@/components/entities";
 import { SimpleFilterBar, type SelectorOption } from "@/components/filtering";
 import type { HassEntity } from "@/types/ha";
-import { Play, Zap, Bot, Clock } from "lucide-react";
+import { Play, Zap, Bot, Clock, Plus, Edit2, ExternalLink } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { EntityLabels } from "@/components/labels";
 import { useRegistryStore } from "@/stores/registryStore";
@@ -41,6 +42,7 @@ interface ActivatablesViewProps {
 }
 
 export function ActivatablesView({ type }: ActivatablesViewProps) {
+  const router = useRouter();
   const { scenes, scripts, automations, callService, areas, registry } = useHomeAssistant();
   const { activeItemId } = useSidebar();
   const [selectedEntity, setSelectedEntity] = useState<HassEntity | null>(null);
@@ -133,13 +135,47 @@ export function ActivatablesView({ type }: ActivatablesViewProps) {
     }
   };
 
+  const handleEditScene = (entity: HassEntity) => {
+    router.push(`/scenes/${encodeURIComponent(entity.entity_id)}/edit`);
+  };
+
+  const handleCreateScene = () => {
+    router.push('/scenes/create');
+  };
+
+  const handleOpenScenesPage = () => {
+    router.push('/scenes');
+  };
+
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="p-4 border-b border-border">
-        <div className="flex items-center gap-2">
-          <span className="text-accent">{config.icon}</span>
-          <h1 className="text-xl font-bold text-text-primary">{config.label}</h1>
+      <div className="p-4 bg-black/[0.02] dark:bg-white/[0.02]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-accent">{config.icon}</span>
+            <h1 className="text-xl font-bold text-text-primary">{config.label}</h1>
+          </div>
+          {type === "scenes" && (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleOpenScenesPage}
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-bg-secondary text-text-primary
+                           hover:bg-bg-secondary/80 transition-colors font-medium"
+              >
+                <ExternalLink className="w-4 h-4" />
+                Full Page
+              </button>
+              <button
+                onClick={handleCreateScene}
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent text-white
+                           hover:bg-accent/90 transition-colors font-medium"
+              >
+                <Plus className="w-4 h-4" />
+                Create Scene
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -168,6 +204,7 @@ export function ActivatablesView({ type }: ActivatablesViewProps) {
                 onActivate={() => handleActivate(entity)}
                 onToggle={() => handleToggle(entity)}
                 onClick={() => setSelectedEntity(entity)}
+                onEdit={type === "scenes" ? () => handleEditScene(entity) : undefined}
               />
             ))}
           </AnimatePresence>
@@ -200,6 +237,7 @@ interface ActivatableCardProps {
   onActivate: () => void;
   onToggle: () => void;
   onClick: () => void;
+  onEdit?: () => void;
 }
 
 function ActivatableCard({
@@ -208,6 +246,7 @@ function ActivatableCard({
   onActivate,
   onToggle,
   onClick,
+  onEdit,
 }: ActivatableCardProps) {
   const entities = useRegistryStore((state) => state.entities);
   const registryEntry = entities.find((e) => e.entity_id === entity.entity_id);
@@ -226,8 +265,8 @@ function ActivatableCard({
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="p-4 rounded-xl bg-bg-card border border-border hover:border-accent/50
-                 transition-colors"
+      className="p-4 rounded-[20px] border border-transparent bg-white/80 dark:bg-slate-900/60 backdrop-blur-[20px] shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.2)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_4px_16px_rgba(0,0,0,0.3)]
+                 transition-all"
     >
       <div className="flex items-start justify-between mb-3">
         <button
@@ -271,6 +310,16 @@ function ActivatableCard({
           <Play className="w-4 h-4" />
           {type === "scenes" ? "Activate" : type === "scripts" ? "Run" : "Trigger"}
         </button>
+        {onEdit && (
+          <button
+            onClick={onEdit}
+            className="px-3 py-2 rounded-lg bg-bg-secondary text-text-primary text-sm font-medium
+                       hover:bg-bg-secondary/80 transition-colors"
+            title="Edit scene"
+          >
+            <Edit2 className="w-4 h-4" />
+          </button>
+        )}
         {type === "automations" && (
           <button
             onClick={onToggle}

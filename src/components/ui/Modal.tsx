@@ -60,18 +60,18 @@ export function Modal({
       {/* Modal */}
       <div
         className={cn(
-          "relative w-full rounded-xl bg-bg-card border border-border shadow-2xl",
+          "relative w-full rounded-[20px] bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-transparent shadow-[0_8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)]",
           "animate-in fade-in-0 zoom-in-95 duration-200",
           sizeStyles[size]
         )}
       >
         {/* Header */}
         {title && (
-          <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <div className="flex items-center justify-between bg-black/[0.02] dark:bg-white/[0.02] px-6 py-4">
             <h2 className="text-lg font-semibold text-text-primary">{title}</h2>
             <button
               onClick={onClose}
-              className="rounded-lg p-1 text-text-secondary hover:bg-bg-secondary hover:text-text-primary transition-colors"
+              className="rounded-xl p-1 text-text-secondary hover:bg-black/5 dark:hover:bg-white/5 hover:text-text-primary transition-colors"
             >
               <X className="h-5 w-5" />
             </button>

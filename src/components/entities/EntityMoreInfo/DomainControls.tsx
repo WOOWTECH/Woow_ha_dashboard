@@ -7,13 +7,25 @@ import { ClimateControls } from "../controls/ClimateControls";
 import { MediaPlayerControls } from "../controls/MediaPlayerControls";
 import { SwitchControls } from "../controls/SwitchControls";
 import { ActivatableControls } from "../controls/ActivatableControls";
+import {
+  NumberControls,
+  SelectControls,
+  InputTextControls,
+  InputDatetimeControls,
+  InputButtonControls,
+  ButtonControls,
+} from "../controls/InputControls";
+import { TimerControls } from "../controls/TimerControls";
+import { CounterControls } from "../controls/CounterControls";
 import { CoverControls } from "./controls/CoverControls";
 import { FanControls } from "./controls/FanControls";
 import { VacuumControls } from "./controls/VacuumControls";
 import { LockControls } from "./controls/LockControls";
 import { AlarmPanelControls } from "./controls/AlarmPanelControls";
 import { HumidifierControls } from "./controls/HumidifierControls";
+import { WaterHeaterControls } from "./controls/WaterHeaterControls";
 import { cn } from "@/lib/utils/cn";
+import { useHomeAssistant } from "@/hooks/useHomeAssistant";
 
 interface DomainControlsProps {
   entity: HassEntity;
@@ -39,6 +51,32 @@ export function DomainControls({ entity, className }: DomainControlsProps) {
       case "input_boolean":
         return <SwitchControls entity={entity} />;
 
+      case "input_number":
+      case "number":
+        return <NumberControls entity={entity} />;
+
+      case "input_select":
+      case "select":
+        return <SelectControls entity={entity} />;
+
+      case "input_text":
+        return <InputTextControls entity={entity} />;
+
+      case "input_datetime":
+        return <InputDatetimeControls entity={entity} />;
+
+      case "input_button":
+        return <InputButtonControls entity={entity} />;
+
+      case "button":
+        return <ButtonControls entity={entity} />;
+
+      case "timer":
+        return <TimerControls entity={entity} />;
+
+      case "counter":
+        return <CounterControls entity={entity} />;
+
       case "scene":
       case "script":
         return <ActivatableControls entity={entity} />;
@@ -61,12 +99,16 @@ export function DomainControls({ entity, className }: DomainControlsProps) {
       case "humidifier":
         return <HumidifierControls entity={entity} features={features} />;
 
+      case "water_heater":
+        return <WaterHeaterControls entity={entity} features={features} />;
+
       case "automation":
         return <AutomationControls entity={entity} />;
 
       case "sensor":
       case "binary_sensor":
-        // Sensors don't have controls, just display
+      case "calendar":
+        // Sensors and calendars don't have controls, just display
         return null;
 
       default:
@@ -93,7 +135,6 @@ export function DomainControls({ entity, className }: DomainControlsProps) {
 
 // Simple automation controls
 function AutomationControls({ entity }: { entity: HassEntity }) {
-  const { useHomeAssistant } = require("@/hooks/useHomeAssistant");
   const { callService } = useHomeAssistant();
   const [isUpdating, setIsUpdating] = React.useState(false);
 

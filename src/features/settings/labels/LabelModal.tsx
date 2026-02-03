@@ -130,10 +130,10 @@ export function LabelModal({ isOpen, onClose, label }: LabelModalProps) {
       <div className="fixed inset-0 bg-black/50 z-50" onClick={handleClose} />
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
         <div
-          className="bg-bg-card rounded-xl border border-border shadow-xl w-full max-w-md pointer-events-auto"
+          className="rounded-[20px] border border-transparent bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] w-full max-w-md pointer-events-auto"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-center justify-between p-4 border-b border-border">
+          <div className="flex items-center justify-between p-4 bg-black/[0.02] dark:bg-white/[0.02]">
             <div className="flex items-center gap-2">
               <Tag className="w-5 h-5 text-accent" />
               <h2 className="text-lg font-semibold text-text-primary">
@@ -169,9 +169,9 @@ export function LabelModal({ isOpen, onClose, label }: LabelModalProps) {
                   onChange={(e) => updateField("name", e.target.value)}
                   placeholder="Enter label name"
                   autoFocus
-                  className="w-full px-3 py-2 rounded-lg bg-bg-secondary border border-border
+                  className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                              text-text-primary placeholder:text-text-secondary
-                             focus:outline-none focus:ring-2 focus:ring-accent"
+                             focus:outline-none focus:ring-1 focus:ring-accent/50"
                 />
               </div>
 
@@ -192,9 +192,9 @@ export function LabelModal({ isOpen, onClose, label }: LabelModalProps) {
                   value={formData.icon}
                   onChange={(e) => updateField("icon", e.target.value)}
                   placeholder="mdi:tag"
-                  className="w-full px-3 py-2 rounded-lg bg-bg-secondary border border-border
+                  className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                              text-text-primary placeholder:text-text-secondary
-                             focus:outline-none focus:ring-2 focus:ring-accent"
+                             focus:outline-none focus:ring-1 focus:ring-accent/50"
                 />
                 <p className="text-xs text-text-secondary mt-1">
                   Material Design icon name (e.g., mdi:home, mdi:lightbulb)
@@ -210,14 +210,14 @@ export function LabelModal({ isOpen, onClose, label }: LabelModalProps) {
                   onChange={(e) => updateField("description", e.target.value)}
                   placeholder="What is this label used for?"
                   rows={2}
-                  className="w-full px-3 py-2 rounded-lg bg-bg-secondary border border-border
+                  className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                              text-text-primary placeholder:text-text-secondary resize-none
-                             focus:outline-none focus:ring-2 focus:ring-accent"
+                             focus:outline-none focus:ring-1 focus:ring-accent/50"
                 />
               </div>
             </div>
 
-            <div className="flex gap-3 p-4 border-t border-border">
+            <div className="flex gap-3 p-4 bg-black/[0.02] dark:bg-white/[0.02]">
               <button
                 type="button"
                 onClick={handleClose}

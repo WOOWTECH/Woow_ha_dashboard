@@ -24,6 +24,15 @@ interface ThemeProviderProps {
   children: React.ReactNode;
 }
 
+function applyTheme(newTheme: Theme) {
+  const root = document.documentElement;
+  if (newTheme === "dark") {
+    root.classList.add("dark");
+  } else {
+    root.classList.remove("dark");
+  }
+}
+
 export function ThemeProvider({ children }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<Theme>("light");
   const [mounted, setMounted] = useState(false);
@@ -46,15 +55,6 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     setThemeState(systemTheme);
     applyTheme(systemTheme);
   }, []);
-
-  const applyTheme = (newTheme: Theme) => {
-    const root = document.documentElement;
-    if (newTheme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-  };
 
   const setTheme = useCallback((newTheme: Theme) => {
     setThemeState(newTheme);

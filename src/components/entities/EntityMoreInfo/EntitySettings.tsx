@@ -7,6 +7,8 @@ import { useRegistryStore } from "@/stores";
 import { Settings, Edit2, Check, X, ToggleLeft, ToggleRight, Eye, EyeOff, MapPin, Cpu, Tag } from "lucide-react";
 import { LabelPicker } from "@/components/labels";
 import { cn } from "@/lib/utils/cn";
+import { MdiIconPicker, getIconPath } from "@/components/ui/MdiIconPicker";
+import { MdiIcon } from "@/components/ui/MdiIcon";
 
 interface EntitySettingsProps {
   entityId: string;
@@ -129,11 +131,11 @@ export function EntitySettings({
   const currentArea = areas.find((a) => a.area_id === registryEntry.area_id);
 
   return (
-    <div className={cn("rounded-lg border border-border", className)}>
+    <div className={cn("rounded-[20px] bg-white/50 dark:bg-slate-800/50 overflow-hidden", className)}>
       {/* Header */}
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between p-3 hover:bg-bg-secondary/50 transition-colors"
+        className="w-full flex items-center justify-between p-3 bg-black/[0.02] dark:bg-white/[0.02] hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors"
       >
         <div className="flex items-center gap-2">
           <Settings className="w-4 h-4 text-text-secondary" />
@@ -143,7 +145,7 @@ export function EntitySettings({
 
       {/* Content */}
       {expanded && (
-        <div className="border-t border-border p-3 space-y-4">
+        <div className="p-3 space-y-4">
           {/* Custom Name */}
           <div className="space-y-1">
             <label className="text-xs text-text-secondary">Custom Name</label>
@@ -154,7 +156,7 @@ export function EntitySettings({
                   value={nameValue}
                   onChange={(e) => setNameValue(e.target.value)}
                   placeholder="Enter custom name..."
-                  className="flex-1 px-2 py-1 text-sm rounded border border-border bg-bg-secondary text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="flex-1 px-2 py-1 text-sm rounded border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)] text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
                   disabled={isUpdating}
                 />
                 <button
@@ -190,39 +192,52 @@ export function EntitySettings({
           <div className="space-y-1">
             <label className="text-xs text-text-secondary">Custom Icon</label>
             {editingIcon ? (
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
+              <div className="space-y-2">
+                <MdiIconPicker
                   value={iconValue}
-                  onChange={(e) => setIconValue(e.target.value)}
-                  placeholder="mdi:icon-name"
-                  className="flex-1 px-2 py-1 text-sm rounded border border-border bg-bg-secondary text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
-                  disabled={isUpdating}
-                />
-                <button
-                  onClick={handleSaveIcon}
-                  disabled={isUpdating}
-                  className="p-1 rounded hover:bg-green-500/20 text-green-500"
-                >
-                  <Check className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => {
+                  onChange={(icon) => {
+                    setIconValue(icon);
+                  }}
+                  onClose={() => {
                     setEditingIcon(false);
                     setIconValue(registryEntry.icon || "");
                   }}
-                  disabled={isUpdating}
-                  className="p-1 rounded hover:bg-red-500/20 text-red-500"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                />
+                <div className="flex items-center gap-2 pt-2">
+                  <button
+                    onClick={handleSaveIcon}
+                    disabled={isUpdating}
+                    className="flex-1 px-3 py-1.5 text-sm rounded bg-accent text-white hover:bg-accent/90 disabled:opacity-50"
+                  >
+                    {isUpdating ? "Saving..." : "Save Icon"}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setEditingIcon(false);
+                      setIconValue(registryEntry.icon || "");
+                    }}
+                    disabled={isUpdating}
+                    className="px-3 py-1.5 text-sm rounded border border-transparent shadow-[0_1px_4px_rgba(0,0,0,0.04)] text-text-secondary hover:bg-bg-secondary"
+                  >
+                    Cancel
+                  </button>
+                </div>
               </div>
             ) : (
               <button
                 onClick={() => setEditingIcon(true)}
                 className="flex items-center gap-2 text-sm text-text-primary hover:text-accent"
               >
-                <span>{registryEntry.icon || "Default"}</span>
+                {registryEntry.icon ? (
+                  <>
+                    {getIconPath(registryEntry.icon) && (
+                      <MdiIcon path={getIconPath(registryEntry.icon)!} size={16} className="text-accent" />
+                    )}
+                    <span className="font-mono text-xs">{registryEntry.icon}</span>
+                  </>
+                ) : (
+                  <span>Default</span>
+                )}
                 <Edit2 className="w-3 h-3" />
               </button>
             )}
@@ -238,7 +253,7 @@ export function EntitySettings({
               value={registryEntry.area_id || ""}
               onChange={(e) => handleAreaChange(e.target.value || null)}
               disabled={isUpdating}
-              className="w-full px-2 py-1 text-sm rounded border border-border bg-bg-secondary text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+              className="w-full px-2 py-1 text-sm rounded border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)] text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
             >
               <option value="">No area</option>
               {areas.map((area) => (
@@ -278,7 +293,7 @@ export function EntitySettings({
           )}
 
           {/* Toggles */}
-          <div className="flex flex-col gap-3 pt-2 border-t border-border">
+          <div className="flex flex-col gap-3 pt-3 mt-3 bg-black/[0.02] dark:bg-white/[0.02] -mx-3 px-3 pb-3">
             {/* Enable/Disable */}
             <button
               onClick={handleToggleDisabled}
@@ -309,7 +324,7 @@ export function EntitySettings({
           </div>
 
           {/* Platform Info */}
-          <div className="pt-2 border-t border-border text-xs text-text-secondary">
+          <div className="pt-3 mt-3 bg-black/[0.03] dark:bg-white/[0.03] -mx-3 px-3 pb-3 text-xs text-text-secondary">
             <p>Platform: {registryEntry.platform}</p>
             {registryEntry.unique_id && (
               <p className="truncate">Unique ID: {registryEntry.unique_id}</p>

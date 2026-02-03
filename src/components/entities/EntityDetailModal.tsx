@@ -71,11 +71,11 @@ function EntityDetailModalContent({ entity, onClose }: EntityDetailModalContentP
         className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
       >
         <div
-          className="w-full max-w-lg bg-bg-card border border-border rounded-xl shadow-2xl pointer-events-auto"
+          className="w-full max-w-lg bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-transparent rounded-[20px] shadow-[0_8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] overflow-hidden pointer-events-auto"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-border">
+          <div className="flex items-center justify-between p-4 bg-black/[0.02] dark:bg-white/[0.02]">
             <div className="flex items-center gap-3">
               <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-bg-secondary">
                 <EntityIcon entity={entity} size="lg" />
@@ -116,7 +116,7 @@ function EntityDetailModalContent({ entity, onClose }: EntityDetailModalContentP
             )}
 
             {/* Entity Info */}
-            <div className="space-y-2 pt-2 border-t border-border">
+            <div className="space-y-2 pt-3 mt-3 bg-black/[0.02] dark:bg-white/[0.02] -mx-4 px-4 pb-3">
               {area && (
                 <div className="flex items-center gap-2 text-sm">
                   <MapPin className="w-4 h-4 text-text-secondary" />

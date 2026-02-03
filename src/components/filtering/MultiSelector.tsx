@@ -95,11 +95,12 @@ export function MultiSelector({
         type="button"
         onClick={handleOpen}
         className={cn(
-          "flex items-center gap-2 px-3 py-2 text-sm rounded-lg",
-          "bg-bg-secondary border border-border",
-          "hover:bg-bg-secondary/80 transition-colors",
+          "flex items-center gap-2 px-3 py-2.5 text-sm rounded-[20px]",
+          "bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border border-transparent",
+          "shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.15)]",
+          "hover:bg-white/90 dark:hover:bg-slate-900/80 transition-colors",
           "min-w-[120px]",
-          isOpen && "ring-2 ring-accent border-transparent"
+          isOpen && "ring-2 ring-accent/50"
         )}
       >
         <span className="text-text-primary">{label}</span>
@@ -122,13 +123,14 @@ export function MultiSelector({
           className={cn(
             "absolute top-full left-0 mt-1 z-50",
             "w-64 max-h-80 overflow-hidden",
-            "bg-bg-card border border-border rounded-lg shadow-lg",
+            "bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-transparent rounded-[20px]",
+            "shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.3)]",
             "flex flex-col"
           )}
           onKeyDown={handleKeyDown}
         >
           {/* Search within dropdown */}
-          <div className="p-2 border-b border-border">
+          <div className="p-2 bg-black/[0.02] dark:bg-white/[0.02]">
             <input
               ref={searchInputRef}
               type="text"
@@ -136,16 +138,16 @@ export function MultiSelector({
               onChange={(e) => setSearch(e.target.value)}
               placeholder={placeholder || `Search ${label.toLowerCase()}...`}
               className={cn(
-                "w-full px-2 py-1.5 text-sm rounded",
-                "bg-bg-secondary border border-border",
+                "w-full px-3 py-2 text-sm rounded-[12px]",
+                "bg-white/60 dark:bg-slate-800/60 border border-transparent",
                 "text-text-primary placeholder:text-text-secondary",
-                "focus:outline-none focus:ring-1 focus:ring-accent"
+                "focus:outline-none focus:ring-2 focus:ring-accent/50"
               )}
             />
           </div>
 
           {/* Quick Actions */}
-          <div className="flex items-center justify-between px-2 py-1.5 border-b border-border text-xs">
+          <div className="flex items-center justify-between px-2 py-1.5 bg-black/[0.02] dark:bg-white/[0.02] text-xs">
             <button
               type="button"
               onClick={handleSelectAll}
@@ -164,7 +166,7 @@ export function MultiSelector({
 
           {/* Selected Chips */}
           {selectedOptions.length > 0 && (
-            <div className="flex flex-wrap gap-1 p-2 border-b border-border">
+            <div className="flex flex-wrap gap-1 p-2 bg-black/[0.03] dark:bg-white/[0.03]">
               {selectedOptions.slice(0, maxDisplayChips).map((opt) => (
                 <span
                   key={opt.value}

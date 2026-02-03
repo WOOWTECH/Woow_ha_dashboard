@@ -7,6 +7,7 @@ import { useSidebar } from "@/context/SidebarContext";
 import { useFilterState } from "@/hooks/useFilterState";
 import { useRegistryStore } from "@/stores/registryStore";
 import { EntityCard } from "@/components/entities";
+import { Card } from "@/components/ui/Card";
 import { EntityDetailModal } from "@/components/entities";
 import { SearchInput, MultiSelector, type SelectorOption } from "@/components/filtering";
 import type { HassEntity } from "@/types/ha";
@@ -293,19 +294,15 @@ interface AreaCardProps {
 }
 
 const AreaCard = memo(function AreaCard({ area }: AreaCardProps) {
-  const { setActiveItem } = useSidebar();
+  const { setActiveItemId } = useSidebar();
   const areaById = useRegistryStore((state) => state.areaById);
   const fullArea = areaById.get(area.area_id);
 
   return (
-    <motion.button
-      layout
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      onClick={() => setActiveItem("areas", area.area_id)}
-      className="p-4 rounded-xl bg-bg-card border border-border hover:border-accent/50
-                 transition-colors text-left group"
+    <Card
+      interactive
+      onClick={() => setActiveItemId(area.area_id)}
+      className="group"
     >
       <div className="flex items-start justify-between">
         <div className="flex-1 min-w-0">
@@ -321,7 +318,7 @@ const AreaCard = memo(function AreaCard({ area }: AreaCardProps) {
         </div>
         <ChevronRight className="w-5 h-5 text-text-secondary group-hover:text-accent transition-colors flex-shrink-0" />
       </div>
-    </motion.button>
+    </Card>
   );
 });
 
@@ -393,14 +390,14 @@ function AreaDetailView({
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="p-4 border-b border-border">
+      <div className="p-4 bg-black/[0.02] dark:bg-white/[0.02]">
         <h1 className="text-xl font-bold text-text-primary">
           {area?.name || "Unknown Area"}
         </h1>
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-col gap-3 p-4 bg-bg-card border-b border-border">
+      <div className="flex flex-col gap-3 p-4 bg-black/[0.03] dark:bg-white/[0.03]">
         {/* Row 1: Search and Result Count */}
         <div className="flex items-center gap-3">
           <SearchInput

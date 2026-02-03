@@ -6,6 +6,7 @@ import { useEntitiesByDevice } from "@/hooks/useRegistry";
 import { useSidebar } from "@/context/SidebarContext";
 import { useFilterState } from "@/hooks/useFilterState";
 import { EntityCard } from "@/components/entities";
+import { Card } from "@/components/ui/Card";
 import { EntityDetailModal } from "@/components/entities";
 import { SimpleFilterBar, type SelectorOption } from "@/components/filtering";
 import type { HassEntity, DeviceRegistryEntry } from "@/types/ha";
@@ -80,7 +81,7 @@ export function DevicesView() {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="p-4 border-b border-border">
+      <div className="p-4 bg-black/[0.02] dark:bg-white/[0.02]">
         <h1 className="text-xl font-bold text-text-primary">Devices</h1>
       </div>
 
@@ -128,7 +129,7 @@ interface DeviceCardProps {
 }
 
 const DeviceCard = memo(function DeviceCard({ device, areas }: DeviceCardProps) {
-  const { setActiveItem } = useSidebar();
+  const { setActiveItemId } = useSidebar();
   const deviceEntities = useEntitiesByDevice(device.id);
 
   const areaName = device.area_id
@@ -136,14 +137,10 @@ const DeviceCard = memo(function DeviceCard({ device, areas }: DeviceCardProps) 
     : null;
 
   return (
-    <motion.button
-      layout
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      onClick={() => setActiveItem("devices", device.id)}
-      className="p-4 rounded-xl bg-bg-card border border-border hover:border-accent/50
-                 transition-colors text-left group"
+    <Card
+      interactive
+      onClick={() => setActiveItemId(device.id)}
+      className="group"
     >
       <div className="flex items-start justify-between">
         <div className="flex-1 min-w-0">
@@ -168,7 +165,7 @@ const DeviceCard = memo(function DeviceCard({ device, areas }: DeviceCardProps) 
         </div>
         <ChevronRight className="w-5 h-5 text-text-secondary group-hover:text-accent transition-colors flex-shrink-0" />
       </div>
-    </motion.button>
+    </Card>
   );
 });
 

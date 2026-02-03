@@ -36,7 +36,7 @@ export function SimpleFilterBar({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 p-4 bg-bg-card border-b border-border",
+        "flex flex-col gap-3 p-4 bg-black/[0.02] dark:bg-white/[0.02]",
         className
       )}
     >

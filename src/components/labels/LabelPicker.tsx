@@ -123,7 +123,7 @@ export function LabelPicker({ labelIds, onChange, className }: LabelPickerProps)
           onClick={() => setIsOpen(!isOpen)}
           className={cn(
             "flex items-center justify-center w-6 h-6 rounded-full",
-            "bg-bg-secondary border border-border text-text-secondary",
+            "border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)] text-text-secondary",
             "hover:bg-bg-primary hover:text-text-primary hover:border-accent transition-colors"
           )}
         >
@@ -134,8 +134,8 @@ export function LabelPicker({ labelIds, onChange, className }: LabelPickerProps)
       {/* Popover */}
       {isOpen && (
         <div
-          className="absolute left-0 top-full mt-2 z-50 w-64 rounded-lg border border-border
-                     bg-bg-card shadow-lg overflow-hidden"
+          className="absolute left-0 top-full mt-2 z-50 w-64 rounded-[20px] border border-transparent
+                     bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.3)] overflow-hidden"
         >
           {showCreateForm ? (
             // Create Form
@@ -146,9 +146,9 @@ export function LabelPicker({ labelIds, onChange, className }: LabelPickerProps)
                 value={newLabelName}
                 onChange={(e) => setNewLabelName(e.target.value)}
                 placeholder="Label name"
-                className="w-full px-3 py-2 rounded-lg bg-bg-secondary border border-border
+                className="w-full px-3 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                            text-text-primary placeholder:text-text-secondary text-sm
-                           focus:outline-none focus:ring-2 focus:ring-accent"
+                           focus:outline-none focus:ring-1 focus:ring-accent/50"
                 autoFocus
               />
               <div>
@@ -187,7 +187,7 @@ export function LabelPicker({ labelIds, onChange, className }: LabelPickerProps)
             // Label List
             <>
               {/* Search */}
-              <div className="p-2 border-b border-border">
+              <div className="p-2 bg-black/[0.02] dark:bg-white/[0.02]">
                 <div className="relative">
                   <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
                   <input
@@ -196,7 +196,7 @@ export function LabelPicker({ labelIds, onChange, className }: LabelPickerProps)
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search labels..."
-                    className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-bg-secondary border border-border
+                    className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                                text-text-primary placeholder:text-text-secondary text-sm
                                focus:outline-none focus:ring-1 focus:ring-accent"
                   />
@@ -238,7 +238,7 @@ export function LabelPicker({ labelIds, onChange, className }: LabelPickerProps)
 
               {/* Create Option */}
               {search && !exactMatch && (
-                <div className="border-t border-border">
+                <div className="bg-black/[0.02] dark:bg-white/[0.02]">
                   <button
                     type="button"
                     onClick={handleStartCreate}

@@ -113,6 +113,7 @@ export interface CreateAreaPayload {
   icon?: string | null;
   floor_id?: string | null;
   aliases?: string[];
+  labels?: string[];
 }
 
 export interface UpdateAreaPayload {

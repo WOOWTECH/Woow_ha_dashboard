@@ -27,11 +27,18 @@ const DOMAIN_LABELS: Record<string, string> = {
   automation: "Automations",
   scene: "Scenes",
   script: "Scripts",
+  // Helper domains
   input_boolean: "Input Booleans",
   input_number: "Input Numbers",
   input_select: "Input Selects",
   input_text: "Input Texts",
   input_datetime: "Input Datetimes",
+  input_button: "Input Buttons",
+  timer: "Timers",
+  counter: "Counters",
+  schedule: "Schedules",
+  group: "Groups",
+  // Other domains
   person: "People",
   zone: "Zones",
   weather: "Weather",
@@ -39,6 +46,25 @@ const DOMAIN_LABELS: Record<string, string> = {
   device_tracker: "Device Trackers",
   vacuum: "Vacuums",
   water_heater: "Water Heaters",
+  button: "Buttons",
+  number: "Numbers",
+  select: "Selects",
+  text: "Texts",
+  date: "Dates",
+  time: "Times",
+  datetime: "Datetimes",
+  humidifier: "Humidifiers",
+  alarm_control_panel: "Alarm Panels",
+  remote: "Remotes",
+  siren: "Sirens",
+  update: "Updates",
+  event: "Events",
+  image: "Images",
+  tts: "Text-to-Speech",
+  stt: "Speech-to-Text",
+  conversation: "Conversations",
+  notify: "Notifications",
+  persistent_notification: "Persistent Notifications",
 };
 
 type ViewMode = "domains" | "all";
@@ -125,7 +151,7 @@ interface DomainCardProps {
 }
 
 function DomainCard({ domain, count }: DomainCardProps) {
-  const { setActiveItem } = useSidebar();
+  const { setActiveItemId } = useSidebar();
 
   const label = DOMAIN_LABELS[domain] || domain.replace(/_/g, " ");
 
@@ -135,9 +161,9 @@ function DomainCard({ domain, count }: DomainCardProps) {
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      onClick={() => setActiveItem("entities", domain)}
-      className="p-4 rounded-xl bg-bg-card border border-border hover:border-accent/50
-                 transition-colors text-left group"
+      onClick={() => setActiveItemId(domain)}
+      className="p-4 rounded-[20px] border border-transparent bg-white/80 dark:bg-slate-900/60 backdrop-blur-[20px] shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.2)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_4px_16px_rgba(0,0,0,0.3)]
+                 transition-all text-left group"
     >
       <div className="flex items-start justify-between">
         <div>
@@ -195,7 +221,7 @@ function AllEntitiesView({ onSwitchToDomains }: AllEntitiesViewProps) {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-border">
+      <div className="flex items-center justify-between p-4 bg-black/[0.02] dark:bg-white/[0.02]">
         <div>
           <h1 className="text-xl font-bold text-text-primary">All Entities</h1>
         </div>
@@ -290,7 +316,7 @@ function DomainDetailView({ domain }: DomainDetailViewProps) {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="p-4 border-b border-border">
+      <div className="p-4 bg-black/[0.02] dark:bg-white/[0.02]">
         <h1 className="text-xl font-bold text-text-primary capitalize">
           {label}
         </h1>

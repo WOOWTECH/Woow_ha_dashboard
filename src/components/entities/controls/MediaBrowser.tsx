@@ -47,27 +47,27 @@ interface MediaBrowserProps {
 // ============================================================================
 
 /**
- * Get appropriate icon for media content type
+ * Media icon component that renders appropriate icon for content type
  */
-function getMediaIcon(contentType: string, canExpand: boolean) {
+function MediaIcon({ contentType, canExpand, className }: { contentType: string; canExpand: boolean; className?: string }) {
   const type = contentType?.toLowerCase() || "";
 
   if (canExpand) {
-    if (type.includes("artist")) return User;
-    if (type.includes("album")) return Disc;
-    if (type.includes("playlist")) return ListMusic;
-    if (type.includes("channel") || type.includes("radio")) return Radio;
-    if (type.includes("movie") || type.includes("video")) return Film;
-    if (type.includes("tv") || type.includes("episode")) return Tv;
-    return Folder;
+    if (type.includes("artist")) return <User className={className} />;
+    if (type.includes("album")) return <Disc className={className} />;
+    if (type.includes("playlist")) return <ListMusic className={className} />;
+    if (type.includes("channel") || type.includes("radio")) return <Radio className={className} />;
+    if (type.includes("movie") || type.includes("video")) return <Film className={className} />;
+    if (type.includes("tv") || type.includes("episode")) return <Tv className={className} />;
+    return <Folder className={className} />;
   }
 
-  if (type.includes("track") || type.includes("music") || type.includes("song")) return Music;
-  if (type.includes("image") || type.includes("photo")) return Image;
-  if (type.includes("movie") || type.includes("video")) return Film;
-  if (type.includes("episode") || type.includes("tv")) return Tv;
+  if (type.includes("track") || type.includes("music") || type.includes("song")) return <Music className={className} />;
+  if (type.includes("image") || type.includes("photo")) return <Image className={className} />;
+  if (type.includes("movie") || type.includes("video")) return <Film className={className} />;
+  if (type.includes("episode") || type.includes("tv")) return <Tv className={className} />;
 
-  return Music;
+  return <Music className={className} />;
 }
 
 // ============================================================================
@@ -81,7 +81,6 @@ interface MediaItemCardProps {
 }
 
 function MediaItemCard({ item, onSelect, onPlay }: MediaItemCardProps) {
-  const Icon = getMediaIcon(item.media_content_type, item.can_expand);
   const [imageError, setImageError] = useState(false);
 
   const handleClick = () => {
@@ -115,7 +114,11 @@ function MediaItemCard({ item, onSelect, onPlay }: MediaItemCardProps) {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <Icon className="w-12 h-12 text-text-tertiary" />
+            <MediaIcon
+              contentType={item.media_content_type}
+              canExpand={item.can_expand}
+              className="w-12 h-12 text-text-tertiary"
+            />
           </div>
         )}
 
@@ -269,13 +272,13 @@ export function MediaBrowser({
       {/* Modal */}
       <div
         className={cn(
-          "relative w-full max-w-3xl max-h-[80vh] rounded-xl bg-bg-card border border-border shadow-2xl",
+          "relative w-full max-w-3xl max-h-[80vh] rounded-xl border border-transparent bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)]",
           "animate-in fade-in-0 zoom-in-95 duration-200",
           "flex flex-col"
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border px-4 py-3 flex-shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 flex-shrink-0 bg-black/[0.02] dark:bg-white/[0.02]">
           <div className="flex items-center gap-3">
             {history.length > 1 && (
               <button
@@ -356,7 +359,7 @@ export function MediaBrowser({
 
         {/* Footer with current path info */}
         {currentItem && !loading && (
-          <div className="border-t border-border px-4 py-2 flex-shrink-0">
+          <div className="px-4 py-2 flex-shrink-0 bg-black/[0.02] dark:bg-white/[0.02]">
             <p className="text-xs text-text-tertiary">
               {currentItem.children?.length || 0} items
               {currentItem.title && ` in "${currentItem.title}"`}

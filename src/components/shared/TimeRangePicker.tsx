@@ -68,7 +68,7 @@ export function TimeRangePicker({ value, onChange, className }: TimeRangePickerP
 
   return (
     <div className={cn("relative flex items-center gap-1", className)}>
-      <div className="flex rounded-lg border border-border overflow-hidden">
+      <div className="flex rounded-lg border border-transparent shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)] overflow-hidden">
         {PRESETS.map((preset) => (
           <button
             key={preset.key}
@@ -96,7 +96,7 @@ export function TimeRangePicker({ value, onChange, className }: TimeRangePickerP
       {showCustom && (
         <div
           ref={customRef}
-          className="absolute top-full right-0 mt-2 p-4 rounded-lg border border-border bg-bg-card shadow-lg z-20"
+          className="absolute top-full right-0 mt-2 p-4 rounded-lg border border-transparent shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)] bg-bg-card shadow-lg z-20"
         >
           <div className="space-y-3">
             <div>
@@ -105,7 +105,7 @@ export function TimeRangePicker({ value, onChange, className }: TimeRangePickerP
                 type="datetime-local"
                 value={customStart}
                 onChange={(e) => setCustomStart(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded border border-border bg-bg-secondary text-text-primary focus:outline-none focus:border-accent"
+                className="w-full px-3 py-2 text-sm rounded border border-transparent shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)] bg-bg-secondary text-text-primary focus:outline-none focus:border-accent"
               />
             </div>
             <div>
@@ -114,7 +114,7 @@ export function TimeRangePicker({ value, onChange, className }: TimeRangePickerP
                 type="datetime-local"
                 value={customEnd}
                 onChange={(e) => setCustomEnd(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded border border-border bg-bg-secondary text-text-primary focus:outline-none focus:border-accent"
+                className="w-full px-3 py-2 text-sm rounded border border-transparent shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)] bg-bg-secondary text-text-primary focus:outline-none focus:border-accent"
               />
             </div>
             <button

@@ -80,9 +80,9 @@ export function LabelsSettings() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search labels..."
-          className="w-full pl-10 pr-4 py-2 rounded-lg bg-bg-secondary border border-border
+          className="w-full pl-10 pr-4 py-2 rounded-lg border border-transparent bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.15)]
                      text-text-primary placeholder:text-text-secondary
-                     focus:outline-none focus:ring-2 focus:ring-accent"
+                     focus:outline-none focus:ring-1 focus:ring-accent/50"
         />
       </div>
 
@@ -101,7 +101,7 @@ export function LabelsSettings() {
             <LabelCard
               key={label.label_id}
               label={label}
-              usage={usageCounts.get(label.label_id) || { entities: 0, devices: 0, areas: 0, total: 0 }}
+              usage={usageCounts[label.label_id] || { entities: 0, devices: 0, areas: 0, total: 0 }}
               onEdit={() => handleEdit(label)}
               onDelete={() => setDeleteConfirm(label)}
             />
@@ -126,7 +126,7 @@ export function LabelsSettings() {
           />
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
             <div
-              className="bg-bg-card rounded-xl border border-border shadow-xl w-full max-w-sm pointer-events-auto p-6"
+              className="rounded-[20px] border border-transparent bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] w-full max-w-sm pointer-events-auto p-6"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center gap-3 mb-4 text-red-500">
@@ -136,10 +136,10 @@ export function LabelsSettings() {
               <p className="text-text-primary mb-2">
                 Are you sure you want to delete &quot;{deleteConfirm.name}&quot;?
               </p>
-              {(usageCounts.get(deleteConfirm.label_id)?.total || 0) > 0 && (
+              {(usageCounts[deleteConfirm.label_id]?.total || 0) > 0 && (
                 <p className="text-sm text-text-secondary mb-4">
                   This will remove it from{" "}
-                  {usageCounts.get(deleteConfirm.label_id)?.total} items.
+                  {usageCounts[deleteConfirm.label_id]?.total} items.
                 </p>
               )}
               <div className="flex gap-3">
