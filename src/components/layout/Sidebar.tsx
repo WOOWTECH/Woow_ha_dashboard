@@ -24,7 +24,7 @@ import {
 } from "@/features/notifications";
 import { useSiteTitle, useSiteIcon } from "@/stores/siteSettingsStore";
 import { MdiIcon } from "@/components/ui/MdiIcon";
-import { getIconPath } from "@/components/ui/MdiIconPicker";
+import { FALLBACK_ICONS, getIconPathSync } from "@/lib/utils/iconUtils";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 
 export function Sidebar() {
@@ -118,14 +118,14 @@ export function Sidebar() {
           {(!isCollapsed || isMobile) && (
             <div className="flex items-center gap-2">
               <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-accent/10">
-                <MdiIcon path={getIconPath(siteIcon || "mdiHome") || ""} className="w-4 h-4 text-accent" />
+                <MdiIcon path={getIconPathSync(siteIcon || "mdi:home") || FALLBACK_ICONS.home} className="w-4 h-4 text-accent" />
               </div>
               <span className="font-semibold text-text-primary">{siteTitle || "HA Dashboard"}</span>
             </div>
           )}
           {isCollapsed && !isMobile && (
             <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-accent/10 mx-auto">
-              <MdiIcon path={getIconPath(siteIcon || "mdiHome") || ""} className="w-4 h-4 text-accent" />
+              <MdiIcon path={getIconPathSync(siteIcon || "mdi:home") || FALLBACK_ICONS.home} className="w-4 h-4 text-accent" />
             </div>
           )}
           {/* Desktop: Collapse button */}

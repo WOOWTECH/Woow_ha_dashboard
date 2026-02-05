@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
 import { useSiteSettings } from "@/stores/siteSettingsStore";
 import { MdiIcon } from "@/components/ui/MdiIcon";
-import { getIconPath } from "@/components/ui/MdiIconPicker";
+import { FALLBACK_ICONS, getIconPathSync } from "@/lib/utils/iconUtils";
 import { Wifi, Shield, Sparkles, Eye, EyeOff } from "lucide-react";
 import { useHomeAssistant } from "@/hooks/useHomeAssistant";
 
@@ -96,7 +96,7 @@ export default function LoginPage() {
                             >
                                 <span className="text-woow-blue">
                                     <MdiIcon
-                                        path={getIconPath(iconToUse || "mdiHome") || ""}
+                                        path={getIconPathSync(iconToUse || "mdi:home") || FALLBACK_ICONS.home}
                                         className="w-8 h-8"
                                     />
                                 </span>

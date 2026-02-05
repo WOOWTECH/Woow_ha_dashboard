@@ -43,8 +43,9 @@ import { UsersView } from "./users";
 import { LabelsSettings } from "./labels";
 import { AreasSettings } from "./areas";
 import { PermissionManager } from "./permissions";
-import { MdiIconPicker, getIconPath } from "@/components/ui/MdiIconPicker";
+import { MdiIconPicker } from "@/components/ui/MdiIconPicker";
 import { MdiIcon } from "@/components/ui/MdiIcon";
+import { FALLBACK_ICONS, getIconPathSync } from "@/lib/utils/iconUtils";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 
 type SettingsTab = "profile" | "site" | "users" | "ha-config" | "labels" | "areas" | "permissions";
@@ -364,7 +365,7 @@ function SiteSettings() {
                   className="w-10 h-10 rounded-lg flex items-center justify-center"
                   style={{ backgroundColor: primaryColor }}
                 >
-                  <MdiIcon path={getIconPath(siteIcon || "mdiHome") || ""} className="w-6 h-6 text-white" />
+                  <MdiIcon path={getIconPathSync(siteIcon || "mdi:home") || FALLBACK_ICONS.home} className="w-6 h-6 text-white" />
                 </div>
                 <div className="text-left">
                   <p className="text-sm font-medium text-text-primary">
@@ -433,7 +434,7 @@ function SiteSettings() {
                   className="w-8 h-8 rounded-lg flex items-center justify-center text-white"
                   style={{ backgroundColor: primaryColor }}
                 >
-                  <MdiIcon path={getIconPath(siteIcon || "mdiHome") || ""} className="w-4 h-4" />
+                  <MdiIcon path={getIconPathSync(siteIcon || "mdi:home") || FALLBACK_ICONS.home} className="w-4 h-4" />
                 </div>
                 <span className="font-semibold text-[#212121]">{siteTitle || "HA Dashboard"}</span>
               </div>

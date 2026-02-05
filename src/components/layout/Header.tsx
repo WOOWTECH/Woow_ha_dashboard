@@ -7,7 +7,7 @@ import { Home, Sun, Moon, Settings, LogOut, Wifi, WifiOff } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useSiteTitle, useSiteIcon } from "@/stores/siteSettingsStore";
 import { MdiIcon } from "@/components/ui/MdiIcon";
-import { getIconPath } from "@/components/ui/MdiIconPicker";
+import { FALLBACK_ICONS, getIconPathSync } from "@/lib/utils/iconUtils";
 
 interface HeaderProps {
   onSettingsClick?: () => void;
@@ -28,7 +28,7 @@ export function Header({ onSettingsClick }: HeaderProps) {
           {/* Logo */}
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-accent/10">
-              <MdiIcon path={getIconPath(siteIcon || "mdiHome") || ""} className="w-5 h-5 text-accent" />
+              <MdiIcon path={getIconPathSync(siteIcon || "mdi:home") || FALLBACK_ICONS.home} className="w-5 h-5 text-accent" />
             </div>
             <div>
               <h1 className="font-semibold text-text-primary">{siteTitle || "HA Dashboard"}</h1>

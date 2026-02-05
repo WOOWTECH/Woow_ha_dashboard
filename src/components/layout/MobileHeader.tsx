@@ -5,7 +5,7 @@ import { Menu, X, Bell, Search } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useSiteSettings } from "@/stores/siteSettingsStore";
 import { MdiIcon } from "@/components/ui/MdiIcon";
-import { getIconPath } from "@/components/ui/MdiIconPicker";
+import { FALLBACK_ICONS, getIconPathSync } from "@/lib/utils/iconUtils";
 
 interface MobileHeaderProps {
   isMenuOpen: boolean;
@@ -54,7 +54,7 @@ export function MobileHeader({ isMenuOpen, onMenuToggle, title }: MobileHeaderPr
           style={{ backgroundColor: primaryColor }}
         >
           <MdiIcon
-            path={getIconPath(siteIcon || "mdiHome") || ""}
+            path={getIconPathSync(siteIcon || "mdi:home") || FALLBACK_ICONS.home}
             className="w-4 h-4 text-white"
           />
         </div>

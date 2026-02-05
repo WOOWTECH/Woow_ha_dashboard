@@ -14,17 +14,15 @@ import {
   Key,
   LucideIcon,
   Sparkles,
+  Home,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { AuthLayout } from "./AuthLayout";
 import { useSiteSettings } from "@/stores/siteSettingsStore";
-import { MdiIcon } from "@/components/ui/MdiIcon";
-import { getIconPath } from "@/components/ui/MdiIconPicker";
 
-// Animated logo using site branding
+// Animated logo using site branding - uses Lucide Home icon for performance
 function AnimatedLogo() {
-  const { siteIcon, _hasHydrated } = useSiteSettings();
-  const iconToUse = _hasHydrated ? siteIcon : "mdiHome";
+  const { _hasHydrated } = useSiteSettings();
 
   return (
     <motion.div
@@ -46,10 +44,7 @@ function AnimatedLogo() {
       >
         <div className="absolute inset-0 rounded-[20px] bg-gradient-to-br from-white/50 to-transparent dark:from-white/5" />
         <span className="text-woow-blue">
-          <MdiIcon
-            path={getIconPath(iconToUse || "mdiHome") || ""}
-            className="w-10 h-10"
-          />
+          <Home className="w-10 h-10" />
         </span>
 
         {/* Connection indicator */}
